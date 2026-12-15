@@ -1,5 +1,6 @@
+import {library} from './repertoire.js?v=10';
 import { Notebook, database, key } from './memory.js';
-import { inference } from './inference.js';
+import { inference } from './inference.js?v=7';
 import { tricks } from './gestures.js?v=6';
 
 const $=s=>document.querySelector(s);
@@ -17,10 +18,10 @@ const products=[
     extras:'Archiv AI can export PDF, Word, images, Markdown, HTML, JSON or text, and send chats to Notion or Obsidian. It can also redact private details.'
   },
   {
-    name:'Click-Automator-Pro',id:'click-automator-pro',
+    name:'Click Automator Pro',id:'click-automator-pro',
     about:'Click Automator Pro records and replays mouse and keyboard actions on Windows. You can also get the extension for Chrome.',
-    keys:'This portfolio doesn’t list keyboard shortcuts for Click-Automator-Pro. Its repository is the best place to check.',
-    extras:'Click-Automator-Pro records your actions for replay. Its repository has the source code.'
+    keys:'You can find the shortcuts for Click Automator Pro in the project repository.',
+    extras:'Click Automator Pro records your actions for replay. Its repository has the source code.'
   }
 ];
 const topics=[
@@ -34,16 +35,16 @@ const topics=[
 ];
 const commands=[/goofy|funny|silly/,/angry|mad/,/hungry|cookie|snack/,/start coding|write code|coding mode/,/music|tune|sing/,/arcade|game|pong/,/love|hearts?/,/research|radar/,/dance|boogie/,/dizzy|spin/,/nap|sleep/,/launch|blast off|fly/,/wave|say hi/,/think|thinking/];
 const listSkills=key=>Array.from(document.querySelectorAll('.skills-grid li[data-category="'+key+'"] span'),el=>el.textContent).join(', ');
-const hello='Hi, I’m Aero. I can compare projects, find a shortcut or guide you to a section. You can even ask me to dance.';
+const hello='Hi, I’m Aero. I can compare our products, find a shortcut or guide you to a section. You can even ask me to dance.';
 const first=['Which project fits?', 'What can you do?', 'Tell me a joke'];
-const projectList=['Copyit','Archiv AI','Click-Automator-Pro'];
+const projectList=['Copyit','Archiv AI','Click Automator Pro'];
 
 export function setupAnswers(tour,acts){
   const modal=$('#ask'),input=$('#question'),thread=$('#thread');
   const choices=$('#suggestions'),panel=$('#brain-panel'),form=$('#ask-form');
   let product=-1,jokes=0,openedAt=-1;
   const path=(title,id)=>[title,'#'+id];
-  const defaultLinks=[path('Projects','projects'),path('Skills','skills'),path('Contact','contact')];
+  const defaultLinks=[path('Products','projects'),path('Tech','skills'),path('Contact','contact')];
   const getLinks=i=>{
     const p=products[i],links=[path('See '+p.name,p.id)];
     const dl=$('#'+p.id+' .resources .btn');
@@ -53,16 +54,22 @@ export function setupAnswers(tour,acts){
   function answer(raw){
     const q=raw.toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
     if(/^(?:how (?:can|do) (?:you|i) (?:learn|teach|train)|teach (?:aero|you)|train (?:aero|you)|how does memory|(?:your |chat )?memory|(?:enable|load|on device) ai)/.test(q))return ['Use Teach Aero below any answer to save your correction. Open Memory & AI to view chat history, turn on a supported language model, export your chats or clear them. Only this browser profile learns your preferences.',[],['What do you remember about me?','Which project fits?']];
-    if(/classic|old (?:site|version|website)|original (?:site|version|website)/.test(q))return ['Choose Classic beside Contact to visit the original portfolio. Use Aero in the same spot to come back.',[['Classic site','./classic/']],first];
+    if(/classic|old (?:site|version|website)|original (?:site|version|website)/.test(q))return ['Choose Classic beside Contact to visit the Classic site. Use Aero in the same spot to come back.',[['Classic site','./classic/']],first];
     if(/tour|pin (aero|the robot|you)|move (aero|the robot|you)|follow (my )?(cursor|mouse)|guide position/.test(q))return ['Scroll either way to take me through the projects. Drag the little robot to pin me. In Customize → Guide, pick Left or Right to follow the page again, or Cursor to follow your mouse. Tap me for a tip.',[path('Start at About','about')],['How do sounds work?','How do I change colors?']];
-    if(/\b(sounds?|mute|volume|unmute|ambien(t|ce))\b/.test(q))return ['Click me on the homepage to play one of 14 sounds. Automatic reactions are quiet. Use the speaker beneath me to mute the effects, or set the volume in Customize → Guide. Ambient sound has a separate switch.',[path('Play with Aero','home')],['How do I move Aero?','Dance']];
-    if(/\b(grain|grains|texture|grunge)\b/.test(q))return ['Click the background to scatter its grain. It settles in five seconds by default. Customize → Effects lets you change the spread, return time and density.',[],['How do I change colors?','How do I move Aero?']];
+    if(/\b(sounds?|mute|volume|unmute|ambien(t|ce))\b/.test(q))return ['All 14 reactions have sound loops. Tap Play Aero to browse them. Customize → Guide has separate volume controls and five ambient tracks. To hear automatic reactions, turn on their sound in Customize → Motion.',[path('Play with Aero','home')],['How do I move Aero?','Dance']];
+    if(/\b(grain|grains|texture|grunge)\b/.test(q))return ['Move your pointer across the background to shift the grains. Click or tap to scatter the grains around that spot. They settle in five seconds by default. Customize → Effects lets you change the spread, return time and density.',[],['How do I change colors?','How do I move Aero?']];
+    const requested=q.replace(/^(?:please )?(?:play |show me |do |try |perform )/,'').replace(/ (?:animation|reaction|please)$/,'');
+    const move=library.findIndex(item=>item.label.toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim()===requested.replace(/ and /g,' '));
+    if(move>=0 && !/^(hello|hi)$/.test(q)){
+      const label=library[move].label;
+      return ['I can play '+label+' on the homepage.',[[label+' on the hero',move]],['Music','Dance','Hello']];
+    }
     const copy=/copy ?it|clipboard|clip(s|ping)?\b|snippets?|copied|copy text|save links/.test(q);
     const archiv=/archiv|chatgpt|claude|gemini|notion|obsidian|pdf|chats?|conversations?/.test(q);
     const click=/automate?|auto click|record.*mouse|repeat.*click|replay/.test(q);
-    if(/which project|compare|difference|show.*projects|all projects|recommend|what.*built|what.*projects/.test(q)||[copy,archiv,click].filter(Boolean).length>1){
+    if(/which (project|product)|compare|difference|show.*(projects|products)|all (projects|products)|recommend|what.*built|what.*projects/.test(q)||[copy,archiv,click].filter(Boolean).length>1){
       product=-1;
-      return ['Choose Copyit for clipboard history, Archiv AI for saving AI conversations, or Click-Automator-Pro for repeating clicks and keystrokes.',[path('See all three','projects')],projectList];
+      return ['Choose Copyit for clipboard history, Archiv AI for saving AI conversations, or Click Automator Pro for repeating clicks and keystrokes.',[path('See all three','projects')],projectList];
     }
     if(copy||archiv||click)product=copy?0:archiv?1:2;
     const p=products[product];
@@ -72,24 +79,24 @@ export function setupAnswers(tour,acts){
     }
     if(/\b(?:bug|feedback|contact|message|issue|email|reach|suggestion)\b/.test(q)&&!/write|draft|format|generate|compose/.test(q))
       return ['Use the feedback form to choose a project and describe your idea or bug. You can review the public issue on GitHub before you post it. Leave private details out of your message.',[path('Go to feedback','contact')],['Show me GitHub','How can I help?']];
-    if(/who (built|made|created|is social)|about (you|the developer|social)|hobby|weekend|your creator/.test(q))
-      return ['Social Mania is a self-taught weekend developer. Coding started as a way to explore AI alongside a full-time job in a different field.',[path('Meet the developer','about')],['Show me the projects','Which languages?']];
+    if(/who (built|made|created|is social)|about (you|the developer|social|the company|the brand)|what is social ?mania|^social ?mania(99)?$|hobby|weekend|your creator/.test(q))
+      return ['Socialmania99 is an independent software brand based in India. We build productivity tools for Chrome, Windows, and Android.',[path('About us','about')],['Show me the projects','Which languages?']];
     if(/support|coffee|donate|can i help/.test(q))
-      return ['The projects are free. If you’d like to help, you can share a suggestion on GitHub or buy the developer a coffee.',[path('Support the work','support'),path('Send feedback','contact')],['Show me GitHub','Show me the projects']];
+      return ['The projects are free. If you’d like to help, you can share a suggestion on GitHub or buy us a coffee.',[path('Support the work','support'),path('Send feedback','contact')],['Show me GitHub','Show me the projects']];
     if(/source|github|repo|license|free|price|cost/.test(q)){
       const link=p?$('#'+p.id+' a[href*="github.com/"]'):$('.profile');
-      return [p?p.name+' is open source. You can explore its code on GitHub.':'All three projects are free and open source under the MIT license.',[[p?'View repository':'GitHub profile',link.href],path('Projects','projects')],projectList];
+      return [p?p.name+' is open source. You can explore its code on GitHub.':'All three projects are free and open source under the MIT license.',[[p?'View repository':'GitHub profile',link.href],path('Products','projects')],projectList];
     }
     if(/languages?|skills?|tech stack|which tools|tools and platforms|^python$|^javascript$|technologies/.test(q)&&!/write|generate|create|debug|help me code/.test(q))
-      return [/which tools|tools and platforms/.test(q)?'The 12 tools and platforms are '+listSkills('tools')+'.':'The 10 languages listed here are '+listSkills('languages')+'. JavaScript powers the two extensions and Python powers Click-Automator-Pro.',[path('See the toolkit','skills')],['Which tools?','Which languages?','Show me the projects']];
+      return [/which tools|tools and platforms/.test(q)?'The 12 tools and platforms are '+listSkills('tools')+'.':'The 10 languages listed here are '+listSkills('languages')+'. JavaScript powers the two extensions and Python powers Click Automator Pro.',[path('See the toolkit','skills')],['Which tools?','Which languages?','Show me the projects']];
     const shortcut=/shortcut|hot ?key|key combo/.test(q);
     if(p&&(copy||archiv||click||shortcut||/this project|^(?:does|can|how does|what does|is|where is|show me) it\b|features?|how does (?:that|this) work|export|download|install|privacy|private|where to|save|tell me more/.test(q))&&!/make (it|aero) dance/.test(q)){
-      if(/download|install/.test(q))return [product===2?'You can find Click-Automator-Pro in its GitHub repository.':'Open the '+p.name+' release on GitHub to find the download.',getLinks(product),['What’s the shortcut?','View source']];
+      if(/download|install/.test(q))return [product===2?'You can find Click Automator Pro in its GitHub repository.':'Open the '+p.name+' release on GitHub to find the download.',getLinks(product),['What’s the shortcut?','View source']];
       const text=shortcut?p.keys:/export|tell me more|private|privacy/.test(q)?p.extras:p.about;
       return [text,getLinks(product),product===2?['View source','Which project fits?']:['What’s the shortcut?','Tell me more','View source']];
     }
     if(shortcut)return ['Copyit uses Ctrl + Shift + Y, or Cmd + Shift + Y on Mac. Archiv AI uses Alt + Shift + E.',[path('Compare projects','projects')],projectList];
-    if(/projects?|downloads?|extensions?|export|install/.test(q))return ['Which project would you like to explore?',[],projectList];
+    if(/products?|projects?|downloads?|extensions?|export|install/.test(q))return ['Which project would you like to explore?',[],projectList];
     if(/colors?|palette|theme|motion/.test(q)&&!/why|explain|what color|what colour/.test(q))return ['Open Customize in the header. Color switches themes every 20 seconds and lets you edit three swatches. Motion sets my speed, Effects sets how far the grain moves and how slowly it returns, and Guide has the tour and chat settings.',[],['What can you do?','Which project fits?']];
     const idx=commands.findIndex(re=>new RegExp('\\b(?:'+re.source+')\\b').test(q)&&q.split(' ').length<=7&&!/^(?:write code .+|write a |make a |can you explain|tell me about)/.test(q)&&!/^(?:what|why|how|when|where|who|describe|explain)\b/.test(q));
     if(idx>=0){
@@ -98,14 +105,15 @@ export function setupAnswers(tour,acts){
     }
     if(/next|previous|where am i|this section/.test(q)){
       const ids=['about','copyit','archiv-ai','click-automator-pro','skills','support','contact'];
-      const names=['About','Copyit','Archiv AI','Click-Automator-Pro','Skills','Support','Contact'];
+      const names=['About','Copyit','Archiv AI','Click Automator Pro','Technology','Support','Contact'];
       const i=Math.max(0,Math.min(6,openedAt+(/next/.test(q)?1:/previous/.test(q)?-1:0)));
       return [openedAt<0?'You’re at the top. About is the first stop.':'You’re at '+names[openedAt]+'. I can take you straight to '+names[i]+'.',[path('Go to '+names[i],ids[i])],topics[i]];
     }
     if(/who are you|what can you do|^(?:bot|aero|hello|hi|help)$|guide|tour/.test(q))return [hello,defaultLinks,['Which project fits?','Dance','Tell me a joke']];
-    return ['I can help with this portfolio or learn an answer you give me. Open Memory & AI to check this browser’s language model options.',defaultLinks,first,true];
+    return ['I can help you explore our products or learn an answer you give me. Open Memory & AI to check this browser’s language model options.',defaultLinks,first,true];
   }
   function run(idx){
+    acts.unlock?.();
     modal.close();
     const home=$('#home');
     let n=0;
@@ -129,7 +137,7 @@ export function setupAnswers(tour,acts){
     const b=create('button',cls,label);b.type='button';b.onclick=fn;return b;
   }
   function state({state,line,action,method}){
-    $('#brain-state').textContent=state==='ready'?method+' · On device':state==='loading'?'Loading AI…':'Portfolio guide';
+    $('#brain-state').textContent=state==='ready'?method+' · On device':state==='loading'?'Loading AI…':'Product guide';
     $('#model-note').textContent=line;
     aiButton.hidden=!action;aiButton.textContent=action;
   }
@@ -171,7 +179,7 @@ export function setupAnswers(tour,acts){
   function destinations(row,card){
     const actions=create('div','actions-row');
     for(const [title,to] of row.links||[]){
-      if(typeof to==='number'&&tricks[to])actions.append(btn(title,()=>run(to)));
+      if(typeof to==='number'&&library[to])actions.append(btn(title,()=>run(to)));
       else if(typeof to==='string'){
         const a=create('a','',title);
         if(to.startsWith('#')||to==='./classic/')a.onclick=()=>modal.close();

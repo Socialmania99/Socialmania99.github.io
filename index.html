@@ -3,24 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Social Mania (Socialmania99) — Developer by Hobby</title>
-  <meta name="description" content="Weekend builder. I turn small ideas into small apps, just for fun. Open source Chrome extensions and developer tools by Social Mania.">
+  <title>Socialmania99 — Productivity Tools for Chrome, Windows and Android</title>
+  <meta name="description" content="Capture text from your screen, organize AI conversations, and automate repetitive tasks with productivity tools for Chrome, Windows, and Android.">
   <meta name="theme-color" content="#070708">
   <link rel="icon" href="assets/social-mania.webp">
-  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // File previews load Inter through the stylesheet, without a cross-origin preload.
+    if (location.protocol !== 'file:') {
+      const font = Object.assign(document.createElement('link'), {
+        rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: 'assets/inter.woff2'
+      });
+      document.head.append(font);
+    }
+  </script>
   <link rel="preload" href="assets/grain.webp" as="image">
   <link rel="preload" href="assets/aero.webp" as="image">
   <script>try{if(localStorage.getItem('sm-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="atmosphere.css?v=6">
-  <link rel="stylesheet" href="studio.css?v=6">
+  <link rel="stylesheet" href="studio.css?v=10">
   <script type="module">
     if(location.protocol==='file:'){
       document.querySelectorAll('a[href="./classic/"]').forEach(link=>link.href='./classic/index.html');
       const local=document.createElement('script');
       local.src='./local-preview.js';
       document.body.append(local);
-    }else await import('./site.js?v=6');
+    }else await import('./site.js?v=10');
   </script>
 </head>
 <body>
@@ -55,15 +63,15 @@
     </div>
   </div>
   <canvas class="film" aria-hidden="true"></canvas>
-  <a class="skip" href="#projects">Skip to projects</a>
+  <a class="skip" href="#projects">Skip to products</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#home" aria-label="Social Mania home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Social Mania</a>
+      <a class="brand" href="#home" aria-label="Socialmania99 home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Socialmania99</a>
       <nav id="menu" aria-label="Main">
         <a href="#home" aria-current="location">Home</a>
         <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
+        <a href="#projects">Products</a>
+        <a href="#skills">Tech</a>
         <a href="#contact">Contact</a>
         <a href="./classic/" class="edition " aria-label="Switch to Classic" title="Switch to Classic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span>Classic</span></a>
         <button id="nav-customize" type="button" aria-controls="color-panel">Customize color &amp; motion</button>
@@ -95,14 +103,16 @@
               <h3>Robot motion</h3>
               <button class="switch" role="switch" id="moving" aria-checked="true" type="button">Animate Aero<span aria-hidden="true"></span></button><label class="adjust">Animation speed<output for="pace"></output><input id="pace" aria-label="Animation speed" type="range" min="50" max="175" step="5"></label><label class="adjust">Hover distance<output for="drift"></output><input id="drift" aria-label="Hover distance" type="range" min="25" max="150" step="5"></label>
               <button class="switch" role="switch" id="demo" aria-checked="true" type="button">Cycle through reactions<span aria-hidden="true"></span></button>
-              <button class="action" type="button" id="play-all">Play with Aero</button>
+              <label class="demo-audio"><input id="sound-demo" type="checkbox"> Sound during automatic reactions</label>
+              <button class="action" type="button" id="play-all">Play with Aero · 14 reactions</button>
               <h3>Scene</h3><button class="switch" role="switch" id="parallax" aria-checked="true" type="button">Pointer & scroll parallax<span aria-hidden="true"></span></button><button class="switch" role="switch" id="satellites" aria-checked="true" type="button">Orbiting symbols<span aria-hidden="true"></span></button>
             </div>
             <div class="pane" id="pane-2" hidden>
               <h3>Interactive grain</h3>
-              <button type="button" class="switch" role="switch" aria-checked="true" id="scatter">Disperse grain on click<span aria-hidden="true"></span></button><label class="adjust">Spread<output for="radius"></output><input id="radius" aria-label="Spread" type="range" min="50" max="150" step="5"></label><label class="adjust">Return time<output for="settle"></output><input id="settle" aria-label="Return time" type="range" min="2" max="8" step="1"></label>
+              <button type="button" class="switch" role="switch" aria-checked="true" id="scatter">Grain on hover and click<span aria-hidden="true"></span></button><label class="adjust">Spread<output for="radius"></output><input id="radius" aria-label="Spread" type="range" min="50" max="150" step="5"></label><label class="adjust">Return time<output for="settle"></output><input id="settle" aria-label="Return time" type="range" min="2" max="8" step="1"></label>
+              <p class="small-help">Move the pointer to shift the texture. Click or tap to scatter nearby grains and watch them settle.</p>
               <button class="action" type="button" id="try-grain">Preview grain movement</button>
-              <h3>Background</h3><button class="switch" role="switch" id="texture" aria-checked="true" type="button">Moving grain<span aria-hidden="true"></span></button><label class="adjust">Grain density<output for="grain"></output><input id="grain" aria-label="Grain density" type="range" min="0" max="150" step="5"></label><label class="adjust">Gradient brightness<output for="glow"></output><input id="glow" aria-label="Gradient brightness" type="range" min="20" max="145" step="5"></label>
+              <h3>Background</h3><button class="switch" role="switch" id="texture" aria-checked="true" type="button">Ambient grain motion<span aria-hidden="true"></span></button><label class="adjust">Grain density<output for="grain"></output><input id="grain" aria-label="Grain density" type="range" min="0" max="150" step="5"></label><label class="adjust">Gradient brightness<output for="glow"></output><input id="glow" aria-label="Gradient brightness" type="range" min="20" max="145" step="5"></label>
             </div>
             <div class="pane" id="pane-3" hidden>
               <h3>Guided tour</h3>
@@ -119,6 +129,10 @@
               <h3>Chat &amp; sound</h3>
               <button type="button" class="switch" role="switch" aria-checked="true" id="voices">Robot sounds<span aria-hidden="true"></span></button><label class="adjust">Robot volume<output for="voice-volume"></output><input id="voice-volume" aria-label="Robot volume" type="range" min="0" max="100" step="5"></label>
               <button class="switch" role="switch" id="floating" aria-checked="true" type="button">Floating chat button<span aria-hidden="true"></span></button><button class="switch" role="switch" id="ambience" aria-checked="true" type="button">Ambient sound<span aria-hidden="true"></span></button>
+              <label for="soundscape" class="track-label">Ambient music</label>
+              <select id="soundscape" title="Choose and play a soundscape"></select>
+              <label class="adjust">Ambient volume<output for="ambient-level"></output><input id="ambient-level" type="range" min="0" max="100" value="24" aria-label="Ambient volume"></label>
+              <p class="small-help">Selecting a track starts playback. Use Ambient sound to pause.</p>
               <button id="open-brain" type="button" class="action">Chat memory &amp; AI</button>
             </div>
           </section>
@@ -133,14 +147,20 @@
       <h3 id="reactions-title">Play with Aero<b>.</b></h3>
       <button type="button" class="round" aria-label="Close reactions"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     </div>
-    <div id="tricks"></div>
-    <p>Each reaction loops. Tap Aero to switch or drag to spin.</p>
-    <button id="ask-home" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg> Ask Aero about the portfolio</button>
+    <div class="routine-tools">
+      <label class="find-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input id="find-act" placeholder="Search all 14 reactions" type="search" aria-label="Search all reactions" autocomplete="off"><span id="act-total" aria-live="polite"></span></label>
+      <button type="button" id="random-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg> Surprise me</button>
+    </div>
+    <div class="routine-library">
+      <div id="tricks" aria-label="Choose a reaction" role="group"><div id="no-acts" hidden>No reactions found. Try “music” or “dance”.</div></div>
+    </div>
+    <div class="act-footer"><button id="mute-loop" type="button" aria-pressed="true">Sound on</button><span>Each move loops. Tap Aero for the next one.</span>
+    <button id="ask-home" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg> Ask Aero about our products</button></div>
   </dialog>
   <dialog id="ask" aria-labelledby="ask-title">
     <div class="heading">
       <img alt="" class="aero-avatar" width="54" height="54" src="assets/turn/36.webp">
-      <div><h3 id="ask-title">Ask Aero<b>.</b></h3><small id="brain-state">Portfolio guide</small></div>
+      <div><h3 id="ask-title">Ask Aero<b>.</b></h3><small id="brain-state">Product guide</small></div>
       <button id="brain" type="button" title="Memory and AI" aria-controls="brain-panel" aria-expanded="false" aria-label="Memory and AI">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></svg>
       </button>
@@ -174,12 +194,12 @@
 
       <div class="wrap hero">
         <div class="hero-copy">
-          <p class="kicker">Developer by hobby</p>
-          <h1 id="intro">Hi, I’m<br><span class="name">Social Mania</span><b>.</b></h1>
-          <p class="lede">Weekend builder. I turn small ideas into small apps, just for fun.</p>
+          <p class="kicker">Chrome · Windows · Android</p>
+          <h1 id="intro">Simplify Work.<br><span class="name">Amplify Productivity</span><b>.</b></h1>
+          <p class="lede">We build tools to capture text, organize AI chats, and automate repetitive tasks.</p>
           <div class="actions">
-            <a href="#projects" class="btn primary"><svg class="icon i-layers" aria-hidden="true"><use href="#layers"/></svg> View my work</a>
-            <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> GitHub Profile</a>
+            <a href="#projects" class="btn primary"><svg class="icon i-layers" aria-hidden="true"><use href="#layers"/></svg> Explore products</a>
+            <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> GitHub</a>
           </div>
         </div>
         <div class="scene" data-mode="orbit">
@@ -203,9 +223,9 @@
             <button id="robot-audio" type="button" aria-label="Robot sounds" title="Mute robot sounds" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="signal" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
             <button id="end-act" title="Stop reaction" aria-label="Stop reaction" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></svg></button>
             <button type="button" id="chat-direct" title="Ask Aero" aria-label="Chat with Aero" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg></button>
-            <button type="button" id="pick" aria-haspopup="dialog" aria-controls="reactions" aria-label="Choose a reaction" title="Choose a reaction">
+            <button type="button" id="pick" aria-haspopup="dialog" aria-controls="reactions" aria-label="Choose a reaction" title="Play with Aero · 14 reactions">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-            </button>
+            <span>Play Aero</span></button>
           </div>
         </div>
         <div class="hero-foot">
@@ -221,16 +241,16 @@
     <section id="about" class="wrap split block">
       <figure class="key-photo reveal"><img src="assets/keys.webp" width="1254" height="1254" alt="A glowing code key suspended over a mechanical keyboard" loading="lazy"></figure>
       <div class="story reveal">
-        <h2 class="kicker">About me</h2>
-        <p class="statement">Coding is my hobby,<br><em>not my job.</em></p>
-        <p>I work full-time in a completely different field. I started coding as a way to have fun with AI, and the hobby stuck.</p>
-        <p>I take ideas I like, often inspired by other developers’ work, and turn them into small apps of my own. I build them in my spare time, mostly on weekends, with a little help from AI.</p>
-        <ul class="traits"><li><svg class="icon i-code" aria-hidden="true"><use href="#code"/></svg> Self-taught</li><li><svg class="icon i-spark" aria-hidden="true"><use href="#spark"/></svg> AI-assisted</li><li><svg class="icon i-calendar" aria-hidden="true"><use href="#calendar"/></svg> Weekend projects</li></ul>
+        <h2 class="kicker">About us</h2>
+        <p class="statement">Smarter Tools.<br><em>Simpler Workflows.</em></p>
+        <p>Socialmania99 is an independent software brand based in India. We build productivity tools for Chrome, Windows, and Android.</p>
+        <p>A paused tutorial shouldn’t mean retyping a command. A useful answer shouldn’t get lost in a long chat. We design our tools around moments like these, so you can stay focused on your work.</p>
+        <ul class="traits"><li><svg class="icon i-code" aria-hidden="true"><use href="#code"/></svg> Open source</li><li><svg class="icon i-spark" aria-hidden="true"><use href="#spark"/></svg> AI workflows</li><li><svg class="icon i-calendar" aria-hidden="true"><use href="#calendar"/></svg> Automation</li></ul>
       </div>
     </section>
     <section class="wrap block" id="projects">
       <div class="heading reveal">
-        <div><p class="kicker">Open source · MIT licensed</p><h2>My projects<b>.</b></h2></div>
+        <div><p class="kicker">Open source · MIT licensed</p><h2>Our products<b>.</b></h2></div>
         <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99?tab=repositories"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> All repositories</a>
       </div>
       <article id="copyit" class="project split reveal">
@@ -264,15 +284,15 @@
         </div>
       </article>
       <article id="click-automator-pro" class="extra reveal">
-        <div class="mouse-model"><svg class="icon i-mouse" aria-hidden="true"><use href="#mouse"/></svg></div><div><span class="meta">Windows &amp; Chrome &nbsp;·&nbsp; v2.0</span><h3>Click-Automator-Pro</h3><p>Record and replay mouse and keyboard sequences with speed control.</p></div>
+        <div class="mouse-model"><svg class="icon i-mouse" aria-hidden="true"><use href="#mouse"/></svg></div><div><span class="meta">Windows &amp; Chrome &nbsp;·&nbsp; v2.0</span><h3>Click Automator Pro</h3><p>Record and replay mouse and keyboard sequences with speed control.</p></div>
         <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99/Click-Automator-Pro"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> View repository</a>
       </article>
     </section>
     <section class="wrap block" id="skills">
       <div class="heading reveal">
-        <div><p class="kicker">My toolkit</p><h2>Skills &amp; technologies<b>.</b></h2></div>
+        <div><p class="kicker">Our toolkit</p><h2>Technology stack<b>.</b></h2></div>
       </div>
-      <div class="filters" role="group" aria-label="Filter skills">
+      <div class="filters" role="group" aria-label="Filter technologies">
         <button data-filter="all" aria-pressed="true">All <small>22</small></button>
         <button data-filter="languages" aria-pressed="false">Languages <small>10</small></button>
         <button data-filter="tools" aria-pressed="false">Tools &amp; platforms <small>12</small></button>
@@ -304,24 +324,24 @@
     </section>
     <aside class="support" id="support">
       <div class="wrap">
-        <div><h2>Like my tools?</h2><p>Everything I build is free and open source. If a project saved you time, a coffee helps me keep shipping.</p></div>
-        <a target="_blank" rel="noopener noreferrer" href="https://buymeacoffee.com/socialmania99" class="btn primary"><svg class="icon i-coffee" aria-hidden="true"><use href="#coffee"/></svg> Buy me a coffee</a>
+        <div><h2>Support our work</h2><p>If our tools save you time, you can support the next release by sharing a project, sending feedback, or buying us a coffee.</p></div>
+        <a target="_blank" rel="noopener noreferrer" href="https://buymeacoffee.com/socialmania99" class="btn primary"><svg class="icon i-coffee" aria-hidden="true"><use href="#coffee"/></svg> Buy us a coffee</a>
       </div>
     </aside>
     <section class="wrap block split" id="contact">
       <div class="reveal"><p class="kicker">Contact</p>
-        <h2>Get in touch<b>.</b></h2>
-        <p>Found a bug or have an idea? Open an issue or say hi on GitHub.</p>
+        <h2>Contact us<b>.</b></h2>
+        <p>Which task would you like to automate? Tell us how you work or report a bug on GitHub.</p>
         <a class="profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> github.com/Socialmania99</a>
         <a class="more" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99?tab=repositories">All repositories</a>
       </div>
       <form id="feedback" class="reveal">
-        <h3>Suggestions &amp; feedback</h3><p>Tell me what to fix or build next.</p>
+        <h3>Suggestions &amp; feedback</h3><p>Tell us what to improve or build next.</p>
         <div class="fields">
           <label>Name <span>(optional)</span><input name="name" maxlength="60" autocomplete="name"></label>
           <label>Email <span>(optional)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
           <label>Type<select name="type"><option>Suggestion</option><option>Feedback</option><option>Bug report</option><option>Just saying hi</option></select></label>
-          <label>About<select name="project"><option value="general">This website / General</option><option value="copyit">Copyit</option><option value="archiv">Archiv AI</option><option value="click">Click-Automator-Pro</option></select></label>
+          <label>About<select name="project"><option value="general">This website / General</option><option value="copyit">Copyit</option><option value="archiv">Archiv AI</option><option value="click">Click Automator Pro</option></select></label>
         </div>
         <label>Message <span>(required)</span><textarea name="message" rows="4" required minlength="5" maxlength="1500"></textarea></label>
         <p class="notice">Review your public issue on GitHub before posting. Your email stays out of the issue.</p>
@@ -351,6 +371,6 @@
     </div>
     <p id="guide-text" role="status"></p>
   </aside>
-  <footer class="wrap"><a class="brand" href="#home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Social Mania</a><p>© 2026 Social Mania (Socialmania99). Open source under MIT.</p><a class="classic-link" href="./classic/">Classic site</a><a href="#home">Back to top</a></footer>
+  <footer class="wrap"><a class="brand" href="#home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Socialmania99</a><p>© 2026 Socialmania99 · Built in India.</p><a class="classic-link" href="./classic/">Classic site</a><a href="#home">Back to top</a></footer>
 </body>
 </html>
