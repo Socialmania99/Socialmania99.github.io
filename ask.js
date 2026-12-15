@@ -1,8 +1,8 @@
 import {backupUI} from './aero-vault.js?v=1';
-import {training} from './training.js?v=2';
+import {training} from './training.js?v=3';
 import {library} from './repertoire.js?v=10';
 import { Notebook, database, key } from './memory.js?v=11';
-import { inference } from './inference.js?v=12';
+import { inference } from './inference.js?v=13';
 import { tricks } from './gestures.js?v=6';
 
 const $=s=>document.querySelector(s);
@@ -260,9 +260,27 @@ export function setupAnswers(tour,acts){
     suggest(openedAt>=0?[...topics[openedAt],'Next stop']:visible.length?['What do you remember about me?','Which project fits?','Dance']:first);
   }
   brain=inference(state);
+  // Owner credentials are scoped to this deployment, even if a different
+  // chat endpoint is accidentally configured during a site update.
+  function ownerState(){
+    if(location.protocol!=='https:')return 'local';
+    if(!brain.enabled)return 'disabled';
+    if(!brain.endpoint)return 'config';
+    if(brain.endpoint!=='https://socialmania99-aero.socialmania99.workers.dev')return 'address';
+    if(!brain.service)return 'offline';
+    return brain.service.owner===true?'ready':'secrets';
+  }
   const kb=training({input,showMemory:memoryPanel,canEdit:()=>!busy&&!vault?.busy,publisher:{
-    ready:()=>brain.enabled&&brain.service?.owner,
-    send:(token,data)=>brain.post('publish',data,{token})
+    async status(action){
+      if(action==='enable'&&!brain.enabled)await brain.toggle();
+      else if(action==='retry'&&brain.enabled)await brain.retry();
+      else await brain.checked;
+      return ownerState();
+    },
+    send(token,data){
+      if(ownerState()!=='ready')throw Error('Publishing unavailable');
+      return brain.post('publish',data,{token});
+    }
   }});
   vault=backupUI({brain,kb,book,saving:()=>saving&&working,canEdit:()=>!busy&&!kb.waiting,
     restore:async({turns,lessons})=>{

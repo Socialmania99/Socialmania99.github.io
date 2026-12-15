@@ -11,9 +11,10 @@ export function inference(onState){
   const line=mode==='cloud'?'General questions and up to four recent cloud exchanges go to Cloudflare Workers AI. Research passages require your permission. Saved lessons and simple product questions can be answered here.':
    mode==='native'?'Your browser already has a local model. Answers run on this device.':
    'The built-in guide answers product questions and searches your saved sources.';
-  const hint=endpoint&&!network&&enabled?' The online service is unavailable.':'';
+  const hosted=location.protocol==='https:'||location.protocol==='http:';
+  const hint=enabled&&!network&&loaded&&hosted?(endpoint?' The online service is unavailable.':' The service address could not be loaded.'):'';
   onState({mode,connected:!!service,method:mode==='cloud'?'GPT-OSS 120B':mode==='native'?'Browser AI':'Built-in guide',line:line+hint,
-    action:!endpoint?'':!enabled?'Use cloud AI':!network?'Reconnect':'Use this device only',enabled,shared,loaded});
+    action:!hosted||!loaded?'':!enabled?'Use cloud AI':!network?'Reconnect':'Use this device only',enabled,shared,loaded});
  }
  async function native(){
   try{
@@ -30,13 +31,13 @@ export function inference(onState){
    const data=await response.json();
    if(data.api!=='aero-v1')throw Error();
    service=data;network=true;
-  }catch{network=false}
+  }catch{network=false;service=null}
   finally{render()}
  }
  async function start(){
-  if(location.protocol!=='file:'){
+  if(!endpoint&&location.protocol!=='file:'){
    try{
-    const cfg=await fetch('./aero-config.json',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    const cfg=await fetch('./aero-config.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)});
     if(cfg.ok){
      const value=(await cfg.json()).endpoint;
      if(value){
@@ -48,7 +49,12 @@ export function inference(onState){
   }
   loaded=true;render();
   if(endpoint&&enabled)await connect();
-  if(!service?.ai||!enabled)await native();
+  if(!session&&(!service?.ai||!enabled))await native();
+ }
+ function retry(){
+  if(!enabled)return Promise.resolve();
+  check=endpoint?connect():start();
+  return check;
  }
  async function post(path,data,{token='',signal,timeout=50000}={}){
   if(!endpoint)throw Error('Missing service');
@@ -60,7 +66,15 @@ export function inference(onState){
    const headers={'Content-Type':'application/json'};
    if(token)headers.Authorization='Bearer '+token;
    const response=await fetch(endpoint+'/v1/'+path,{method:'POST',mode:'cors',headers,body:JSON.stringify(data),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:abort.signal});
-   if(!response.ok)throw Object.assign(Error('Service request failed'),{status:response.status});
+   if(!response.ok){
+    // Only keep known Worker error labels. Never display raw API replies.
+    let code='';
+    if(path==='publish'){
+     const data=await response.json().catch(()=>null);
+     if(['github-read','github-write','changed','owner-key','disabled','origin','size','format','review','source','section','unavailable','slow-down'].includes(data?.error))code=data.error;
+    }
+    throw Object.assign(Error('Service request failed'),{status:response.status,code});
+   }
    return await response.json();
   }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
  }
@@ -87,13 +101,14 @@ export function inference(onState){
  check=start();
  return {get mode(){return status()},get service(){return service},get endpoint(){return endpoint},get enabled(){return enabled},get checked(){return check},get shared(){return shared},
   accepts(privateSource){return status()==='cloud'&&(!privateSource||shared)||!!session},
-  post,generate,
+  post,generate,retry,
   share(value){shared=!!value;render()},
   toggle(){
-   if(enabled&&!network){check=connect();return}
+   if(enabled&&!network)return retry();
    enabled=!enabled;shared=false;
    try{localStorage.setItem('aero-cloud-ai',enabled?'on':'off');if(enabled)localStorage.setItem('aero-model','on')}catch{}
    render();
-   if(enabled)check=connect();else if(!session)native();
+   if(enabled)return retry();
+   if(!session)native();
   }};
 }

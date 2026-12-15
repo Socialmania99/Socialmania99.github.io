@@ -29,6 +29,23 @@ export function training({input,showMemory,canEdit,publisher}){
  const model=libraryModel(),panel=$('kb-panel'),chat=$('kb-chat'),train=$('kb-train'),scope=$('kb-scope'),picker=$('kb-files'),status=$('kb-status');
  let waiting=false,home=true,sourceFilter='';
  const nav=$('kb-tabs');
+ function addArrow(details){
+  const arrow=icon('right');
+  arrow.style.color='var(--tint)';
+  details.querySelector('summary').append(arrow);
+  const turn=()=>{arrow.style.transform=details.open?'rotate(90deg)':'none'};
+  details.addEventListener('toggle',turn);turn();
+ }
+ addArrow(panel.querySelector('.kb-manage'));
+ function closeOwner(){
+  const owner=panel.querySelector('.kb-owner');
+  if(owner){
+   owner.querySelector('input').value='';
+   owner.open=false;
+  }
+ }
+ $('ask').addEventListener('close',closeOwner);
+
  chat.prepend(icon('chat'));train.prepend(icon('book'));
  $('kb-attach').append(icon('clip'));picker.accept=formats;
  const note=(text,error=false)=>{status.textContent=text;status.hidden=!text;status.classList.toggle('kb-error',error)};
@@ -43,6 +60,7 @@ export function training({input,showMemory,canEdit,publisher}){
   input.placeholder=model.active?'Ask about this source…':'Ask Aero anything…';
  }
  function view(open,focus=true){
+  if(!open)closeOwner();
   panel.hidden=!open;
   $('ask').classList.toggle('kb-open',open);
   chat.setAttribute('aria-pressed',!open);train.setAttribute('aria-pressed',open);
@@ -142,54 +160,141 @@ export function training({input,showMemory,canEdit,publisher}){
  function share(){
   note('');
   const body=page('Website knowledge');
-  body.append(el('p','kb-help','Only the selected text and source names will be public after you upload the file. Review the full text first. Chat history stays private.'),
-   el('p','kb-help','Keep existing website sources checked to retain them. Upload the exported file beside index.html in your website repository.'));
+  body.append(el('p','kb-help','Select the sources visitors may read. Their titles and full text become public on GitHub. Keep existing website sources checked to retain them.'));
   const chosen=new Set(model.all.filter(s=>s.public).map(s=>s.id));
+  const boxes=[],agree=el('input'),owner=el('details','kb-owner');
+  const message=el('p','kb-help'),form=el('div'),key=el('input','key-field');
+  const retry=button('Retry connection',()=>check(state==='disabled'?'enable':'retry'));
+  const send=button('Publish reviewed selection',publish,'kb-primary');
   const save=control('down','Export website file',()=>{
-   if(!agree.checked)return;
-   const rows=model.website(chosen);
-   if(new Set(rows.sources.map(r=>r.title.toLowerCase())).size!==rows.sources.length)return note('Choose only one version of each title.',true);
-   download(rows,'aero-knowledge.json');note('Exported. Nothing was uploaded.');
+   const data=selection();
+   if(!data)return;
+   download(data,'aero-knowledge.json');
+   note('Exported aero-knowledge.json. Check the existing website file before replacing it on GitHub.');
+   showLinks();panel.scrollTop=0;
   },'kb-primary');
-  const consent=el('label','kb-select'),agree=el('input');agree.type='checkbox';
-  const update=()=>{agree.checked=false;save.disabled=true;save.lastChild.textContent='Export website file ('+chosen.size+')'};
+  const issues={
+   checking:'Checking your connection…',
+   disabled:'Cloud AI is off for this browser. Choose Use cloud AI to connect. General questions and recent replies will go to Cloudflare AI. Your selection stays here until you publish.',
+   config:'Could not load aero-config.json. Retry to read the website configuration again.',
+   address:'The service address differs from the Aero publishing address. Check aero-config.json before entering a key.',
+   offline:'Aero could not reach the Worker. Retry the connection or export your selection for manual upload.',
+   secrets:'The Worker is online with owner publishing turned off. Check GITHUB_CONTENTS_TOKEN and AERO_PUBLISH_KEY in the Worker secrets, deploy the settings and check again.',
+   local:'Open https://www.socialmania99.com/ to publish securely. You can still export your selection here.',
+   library:'The existing website lessons could not be verified. Export your selection first. Reload the site and check the published lessons before replacing them.',
+   changed:'The public file has changed. Reload after deployment and review the new selection before publishing.',
+   outdated:'The browser loaded an older version of Aero. Press Ctrl + F5 to load the latest files.',
+   ready:'Enter your Aero publishing key. Keep your GitHub token and backup code private.',
+   sending:'Publishing your reviewed selection…'
+  };
+  let state='',busy=false,checking=false;
+  function showLinks(){
+   const links=el('div','kb-actions');
+   for(const [label,path] of [['Check current file','blob/main/aero-knowledge.json'],['Open GitHub upload','upload/main']]){
+    const a=el('a','kb-action',label);
+    a.href='https://github.com/Socialmania99/Socialmania99.github.io/'+path;
+    a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+   }
+   status.append(links);
+  }
+  function selection(){
+   if(!agree.checked||busy)return;
+   const rows=model.website(chosen);
+   if(new Set(rows.sources.map(r=>r.title.toLowerCase())).size!==rows.sources.length){
+    note('Choose only one version of each title.',true);panel.scrollTop=0;return;
+   }
+   return rows;
+  }
+  function syncButtons(){
+   for(const box of boxes)box.disabled=busy;
+   agree.disabled=busy;
+   save.disabled=busy||!agree.checked;
+   save.lastChild.textContent='Export website file ('+chosen.size+')';
+   send.disabled=busy||state!=='ready'||!agree.checked||!key.value.trim();
+   key.disabled=busy||state!=='ready';
+  }
+  function show(next,text=issues[next]){
+   state=next;
+   message.textContent=text;
+   form.hidden=state!=='ready';
+   if(form.hidden)key.value='';
+   retry.hidden=!['disabled','config','offline','secrets'].includes(state);
+   retry.textContent=state==='disabled'?'Use cloud AI':state==='secrets'?'Check again':'Retry connection';
+   syncButtons();
+   if(owner.open&&owner.isConnected&&!panel.hidden){
+    requestAnimationFrame(()=>{if(status.hidden&&owner.open&&owner.isConnected)owner.scrollIntoView({block:'nearest'})});
+   }
+  }
+  async function check(action){
+   if(checking||busy||state==='changed'||state==='published')return;
+   if(location.protocol!=='https:')return show('local');
+   if(!model.publicHash||model.publicError)return show('library');
+   if(!publisher?.status)return show('outdated');
+   checking=true;show('checking');
+   try{show(await publisher.status(action))}catch{show('offline')}
+   finally{checking=false}
+  }
+  async function publish(){
+   if(send.disabled||!owner.open||!canEdit()||state!=='ready')return;
+   const library=selection();
+   if(!library||!model.publicHash||model.publicError)return;
+   const secret=key.value.trim();key.value='';syncButtons();
+   if(!/^[\x21-\x7e]{32,200}$/.test(secret)||/^(github_pat_|gh[pousr]_|AERO-)/i.test(secret)){
+    show('ready','Use your private AERO_PUBLISH_KEY. GitHub tokens and recovery codes cannot be used here.');return;
+   }
+   const count=library.sources.length;
+   const prompt=count?'Replace the public knowledge on Socialmania99.github.io with '+count+' reviewed source'+(count===1?'':'s')+'?':'Remove all published lessons from the website?';
+   if(!confirm(prompt+' This creates a public GitHub commit.'))return;
+   note('');busy=true;show('sending');
+   try{
+    const reply=await publisher.send(secret,{base:model.publicHash,confirmed:true,library});
+    model.publicHash='';
+    const done='Published to GitHub · '+reply.commit.slice(0,8)+'. Reload after Pages deploys.';
+    show('published',done);note(done);panel.scrollTop=0;
+   }catch(e){
+    const errors={
+     'github-read':'The Worker could not read aero-knowledge.json on main. Check that the file exists and that the GitHub token in Cloudflare is valid for the website repository.',
+     'github-write':'GitHub declined the update after the Worker read the file. Check the token’s Contents permission (Read and write) for Socialmania99.github.io and the rules for main.',
+     'owner-key':'The owner key was rejected. Enter the same AERO_PUBLISH_KEY you saved in Cloudflare.',
+     'origin':'Open www.socialmania99.com to use the production Worker.',
+     'changed':issues.changed,
+     'disabled':issues.secrets,
+     'size':'The selection is too large. Reduce it or export for manual upload.',
+     'slow-down':'Too many requests. Wait a minute before retrying.',
+     'unavailable':'The Worker could not complete the request. Check GitHub for a commit before retrying.'
+    };
+    const text=errors[e.code]||(e.status===409?issues.changed:e.status===413?errors.size:e.status===429?errors['slow-down']:e.status===400?'The Worker could not validate these sources. Review the selected lessons before publishing.':'Publication was not confirmed. Check GitHub for a commit before retrying.');
+    show(e.status===409?'changed':e.code==='disabled'?'secrets':'ready');
+    note(text+' Your selections are still here. You can use Export website file for manual upload.',true);
+    showLinks();panel.scrollTop=0;
+   }finally{busy=false;syncButtons()}
+  }
   for(const row of model.all){
    const line=el('label','kb-select'),box=el('input');
-   box.type='checkbox';box.checked=chosen.has(row.id);
-   box.onchange=()=>{if(box.checked)chosen.add(row.id);else chosen.delete(row.id);update()};
-   line.append(box,el('span','',(row.public?'Website · ':'Private · ')+row.title));
-   body.append(line);
+   box.type='checkbox';box.checked=chosen.has(row.id);boxes.push(box);
+   box.onchange=()=>{
+    if(box.checked)chosen.add(row.id);else chosen.delete(row.id);
+    agree.checked=false;key.value='';note('');syncButtons();
+   };
+   line.append(box,el('span','',(row.public?'Website · ':'Private · ')+row.title));body.append(line);
   }
-  agree.onchange=()=>save.disabled=!agree.checked;
+  const consent=el('label','kb-select');
+  agree.type='checkbox';agree.onchange=()=>{if(!agree.checked)key.value='';syncButtons()};
   consent.append(agree,el('strong','','I reviewed the selected text for public use.'));
-  body.append(consent,save);
-  // Direct publishing is available only if the Worker has both owner secrets.
-  // The password is sent once over HTTPS and never saved in browser storage.
-  if(publisher?.ready()&&model.publicHash&&!model.publicError){
-   const owner=el('details','kb-owner'),input=el('input','key-field');
-   input.type='password';input.placeholder='Private publishing key';input.autocomplete='off';
-   input.setAttribute('aria-label','Owner publishing key');
-   const publish=button('Publish reviewed selection',async()=>{
-    if(!agree.checked||!input.value.trim()||publish.disabled)return note('Confirm the review and enter your owner key.',true);
-    const library=model.website(chosen);
-    if(new Set(library.sources.map(r=>r.title.toLowerCase())).size!==library.sources.length)return note('Select only one version of each title.',true);
-    if(!confirm('Replace the public knowledge on Socialmania99.github.io with '+library.sources.length+' reviewed sources? This creates a public GitHub commit.'))return;
-    const secret=input.value.trim();input.value='';publish.disabled=true;save.disabled=true;
-    try{
-     const reply=await publisher.send(secret,{base:model.publicHash,confirmed:true,library});
-     model.publicHash='';
-     note('Published to GitHub · '+reply.commit.slice(0,8)+'. Reload after Pages deploys.');
-     owner.remove();
-    }catch(e){
-     note(e.status===409?'The website data changed. Reload after deployment and review the selection again.':e.status===403?'Incorrect owner key.':e.status===413?'Use the website file export to upload this larger library.':'Publishing failed. Check the Worker permissions or download the website file.',true);
-    }finally{publish.disabled=false;save.disabled=!agree.checked;panel.scrollTop=0}
-   },'kb-action');
-   owner.append(el('summary','','Publish as website owner'),el('p','kb-help','This replaces the public knowledge file on main. Use the owner key for your Worker. Never paste a GitHub token here.'),input,publish);
-   owner.addEventListener('toggle',()=>{if(!owner.open)input.value=''});
-   $('ask').addEventListener('close',()=>{input.value=''}, {once:true});
-   body.append(owner);
-  }
-update();
+  const summary=el('summary','','Publish as website owner');
+  owner.style.paddingBottom='10px';
+  message.setAttribute('role','status');
+  key.type='password';key.placeholder='Private publishing key';key.autocomplete='off';key.spellcheck=false;
+  key.setAttribute('aria-label','Owner publishing key');key.oninput=syncButtons;
+  form.append(key,send);
+  owner.append(summary,message,retry,form);
+  addArrow(owner);
+  owner.addEventListener('toggle',()=>{
+   if(owner.open)check();
+   else{key.value='';syncButtons()}
+  });
+  body.append(consent,save,owner);
+  show('checking');
  }
  function choose(){
   if(waiting||!canEdit())return;

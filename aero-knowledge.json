@@ -1,1 +1,89 @@
-{"format":"aero-sources-1","sources":[]}
+{
+  "format": "aero-sources-1",
+  "sources": [
+    {
+      "title": "Aero · Research and memory",
+      "kind": "JSON",
+      "sections": [
+        {
+          "label": "Research",
+          "text": "Open Train Aero, choose Add research files and select a PDF with readable text. Open the paper in the source list, choose Ask about this and ask a question. Expand the source below the answer to check the passage.",
+          "question": "How do I ask Aero about one research paper?"
+        },
+        {
+          "label": "Personal lessons",
+          "text": "A reply you save in Train Aero stays in your browser by default. Optional encrypted backup can save a private copy. Publishing a lesson for all visitors requires a separate review and publication step.",
+          "question": "Will other visitors see the answers I teach Aero?"
+        },
+        {
+          "label": "Cloud settings",
+          "text": "Open Memory and AI using the sliders in the chat window, then choose Use this device only. You can still search your saved sources and use the built-in product guide. Generated answers on the device require a compatible browser model.",
+          "question": "Can I use Aero without sending my questions to cloud AI?"
+        }
+      ]
+    },
+    {
+      "title": "Click Automator Pro · Recording and replay",
+      "kind": "JSON",
+      "sections": [
+        {
+          "label": "First recording",
+          "text": "Use Click Automator Pro to record the mouse and keyboard steps. Try a short sequence in a blank document first, then replay it at a speed you can follow.",
+          "question": "How can I repeat clicks and keystrokes on Windows?"
+        },
+        {
+          "label": "Playback speed",
+          "text": "Yes. Reduce the replay speed and watch one complete run. If a window opens too late for the next click, slow the sequence down further and check the starting window.",
+          "question": "Can I slow down a Click Automator Pro recording?"
+        },
+        {
+          "label": "Choose a tool",
+          "text": "Use Copyit when you need the same text or link again. Use Click Automator Pro when the work involves a sequence of clicks and keystrokes, such as moving between fields in a form.",
+          "question": "Should I use Copyit or Click Automator Pro for repetitive work?"
+        }
+      ]
+    },
+    {
+      "title": "Archiv AI · Organizing conversations",
+      "kind": "JSON",
+      "sections": [
+        {
+          "label": "Export shortcut",
+          "text": "With Archiv AI installed, open the conversation and press Alt + Shift + E in Chrome, Edge or Brave. Choose PDF for a readable copy or Markdown for editable notes.",
+          "question": "What is the Archiv AI export shortcut?"
+        },
+        {
+          "label": "Review before sharing",
+          "text": "Use Archiv AI’s redaction feature to remove keys, tokens, email addresses and phone numbers. Read the exported copy before sharing it, especially any code blocks or examples that may contain private details.",
+          "question": "How can I remove personal details before sharing an AI chat?"
+        },
+        {
+          "label": "Conversation library",
+          "text": "Save conversations from ChatGPT, Claude or Gemini in Archiv AI. Create a folder for each project and add topic tags so you can find related conversations across tools.",
+          "question": "How do I organize conversations from several AI tools?"
+        }
+      ]
+    },
+    {
+      "title": "Copyit · Saving and finding clips",
+      "kind": "JSON",
+      "sections": [
+        {
+          "label": "Organize clips",
+          "text": "Open Copyit, choose the Code filter and search for a word from the snippet. If you reuse it often, add a tag such as “forms” or move it into a project folder.",
+          "question": "How do I find a code snippet I saved in Copyit?"
+        },
+        {
+          "label": "Storage",
+          "text": "Copyit keeps clips on your device. You can save text, links, code, images and videos without creating an account. Export a copy before moving to another device.",
+          "question": "Where does Copyit store my clips?"
+        },
+        {
+          "label": "Export",
+          "text": "Choose CSV. Open it in your spreadsheet app to sort or filter the rows. Copyit also supports JSON, plain text and Markdown.",
+          "question": "Which Copyit export format works well for a spreadsheet?"
+        }
+      ]
+    }
+  ]
+}
