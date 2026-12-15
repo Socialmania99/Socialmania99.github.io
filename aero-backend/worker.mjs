@@ -101,6 +101,9 @@ const system=[
 // The worker learns a sparse nearest-neighbour index from the live Pages file.
 // No visitor prompts are used to update this shared model.
 const lessonURL='https://www.socialmania99.com/aero-knowledge.json';
+// The June 2026 Worker runtime rejects redirect mode "error" before sending.
+// Keep every subrequest on its original host. Callers reject non-2xx responses.
+const requestOnce=(url,options)=>fetch(url,{...options,redirect:'manual'});
 let trained=null;
 const stop=new Set('what who why when how which are the and is do does did can of me i you your my in on to it for this that at will please from have about where with a an'.split(' '));
 const terms=s=>Array.from(new Set((s.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}+#]+/gu)||[]).filter(x=>!stop.has(x)))).slice(0,32);
@@ -142,7 +145,7 @@ async function relevant(question){
  if(!trained||trained.until<Date.now()){
   let docs=[];
   try{
-   const r=await fetch(lessonURL,{redirect:'error',signal:AbortSignal.timeout(2400),headers:{Accept:'application/json'}});
+   const r=await requestOnce(lessonURL,{signal:AbortSignal.timeout(2400),headers:{Accept:'application/json'}});
    if(r.ok&&Number(r.headers.get('content-length'))<=800000){
     docs=train(await read(r,800000));
    }
@@ -200,17 +203,25 @@ function verifiedLibrary(data){
  return {format:'aero-sources-1',sources};
 }
 async function publish(body,env){
- if(!body.confirmed||!/^[a-f0-9]{64}$/.test(body.base||''))fail(400,'review');
+ if(body.confirmed!==true||!/^[a-f0-9]{64}$/.test(body.base||''))fail(400,'review');
  const content=utf.encode(JSON.stringify(verifiedLibrary(body.library),null,2)+'\n');
  if(content.length>700000)fail(413,'size');
- const headers={Authorization:'Bearer '+env.GITHUB_CONTENTS_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Socialmania99-Aero','Content-Type':'application/json'};
- const current=await fetch(SITE+'?ref=main',{headers,redirect:'error'});
+ const headers={Authorization:'Bearer '+env.GITHUB_CONTENTS_TOKEN.trim(),Accept:'application/vnd.github+json','User-Agent':'Socialmania99-Aero','Content-Type':'application/json'};
+ let current,entry,old;
+ try{
+  current=await requestOnce(SITE+'?ref=main',{headers,signal:AbortSignal.timeout(12000)});
+ }catch{fail(502,'github-read')}
  if(!current.ok)fail(502,'github-read');
- const entry=await current.json();
+ try{entry=await current.json()}catch{fail(502,'github-read')}
  if(!entry.content||!entry.sha)fail(409,'changed');
- const old=JSON.parse(decode.decode(Uint8Array.from(atob(entry.content),ch=>ch.charCodeAt(0))));
+ try{
+  const binary=atob(entry.content.replace(/\s+/g,''));
+  old=JSON.parse(decode.decode(Uint8Array.from(binary,ch=>ch.charCodeAt(0))));
+ }catch{fail(502,'github-read')}
  if(hex(await digest(JSON.stringify(old)))!==body.base)fail(409,'changed');
- const result=await fetch(SITE,{method:'PUT',headers,redirect:'error',body:JSON.stringify({
+ // Never retry a possibly committed PUT. Retain the prior SHA for GitHub's
+ // concurrency check and do not forward credentials on redirects.
+ const result=await requestOnce(SITE,{method:'PUT',headers,signal:AbortSignal.timeout(20000),body:JSON.stringify({
   sha:entry.sha,branch:'main',message:'Update approved Aero website knowledge',content:pack(content)
  })});
  if(!result.ok)fail(result.status===409?409:502,result.status===409?'changed':'github-write');
@@ -227,7 +238,7 @@ export default {
   const send=(data,status=200)=>Response.json(data,{status,headers});
   try{
    if(req.method==='GET'&&path==='/v1/status'){
-    return send({api:'aero-v1',model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env)});
+    return send({api:'aero-v1',model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env),publishVersion:2});
    }
    if(!allowed)fail(403,'origin');
    if(req.method==='OPTIONS')return new Response(null,{status:204,headers});

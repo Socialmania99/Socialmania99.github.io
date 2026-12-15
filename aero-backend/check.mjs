@@ -34,6 +34,7 @@ async function check(){
  globalThis.fetch=()=>{throw Error('No external requests')};
  try{
   const status=await call('status',null,'',origin,'GET');assert.equal((await status.json()).api,'aero-v1');
+  assert.equal((await (await call('status',null,'',origin,'GET')).json()).publishVersion,2);
   const pre=await call('chat',null,'',origin,'OPTIONS');
   assert.equal(pre.status,204);assert.equal(pre.headers.get('Access-Control-Allow-Origin'),origin);
   assert.equal((await call('chat',{question:'ok'},'','https://example.invalid')).status,403);
@@ -66,9 +67,11 @@ async function check(){
   env.AERO_PUBLISH_KEY=crypto.randomUUID();env.GITHUB_CONTENTS_TOKEN='local-test-only';
   assert.equal((await call('publish',{},token)).status,403);
   let puts=0;
+  const redirects=[];
   const library={format:'aero-sources-1',sources:[]},old=JSON.stringify(library);
   const base=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(old))).toString('hex');
   globalThis.fetch=async(url,opts)=>{
+   redirects.push(opts.redirect);
    assert.equal(url.split('?')[0],'https://api.github.com/repos/Socialmania99/Socialmania99.github.io/contents/aero-knowledge.json');
    if(opts.method==='PUT'){
     const payload=JSON.parse(opts.body);
@@ -77,12 +80,22 @@ async function check(){
     assert.ok(!JSON.stringify(out).includes('secret'));assert.equal(out.sources[0].sections[0].text,'शुभ दिन');
     puts++;return Response.json({commit:{sha:'ab12345'}});
    }
-   return Response.json({content:btoa(old),sha:'previous'});
+   return Response.json({content:btoa(old).match(/.{1,20}/g).join('\n')+'\n',sha:'previous'});
   };
   library.sources.push({title:'Lesson',sections:[{label:'Text',text:'शुभ दिन',secret:'secret'}],kind:'Note'});
   assert.equal((await call('publish',{confirmed:true,base:token,library},env.AERO_PUBLISH_KEY)).status,409);
   assert.equal((await call('publish',{confirmed:true,base,library},env.AERO_PUBLISH_KEY)).status,200);
   assert.equal(puts,1);
+  assert.deepEqual(redirects,['manual','manual','manual']);
+  let redirected=0;
+  globalThis.fetch=async(_url,opts)=>{
+   redirected++;assert.equal(opts.redirect,'manual');
+   return new Response(null,{status:307,headers:{Location:'https://redirect.invalid/location'}});
+  };
+  const denied=await call('publish',{confirmed:true,base,library},env.AERO_PUBLISH_KEY);
+  assert.equal(denied.status,502);assert.equal((await denied.json()).error,'github-read');
+  assert.equal(redirected,1);
+  console.log('PASS • Worker publication v2, wrapped GitHub content and redirect rejection.');
   console.log('PASS • local Worker contracts, origin, caps, response parsing, isolation, revisions, expiry, deletion, owner approval and GitHub payloads.');
  }finally{globalThis.fetch=originalFetch}
 }
