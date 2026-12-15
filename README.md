@@ -33,30 +33,22 @@ Use the floating chat button at the bottom right, the bubble below the robot or 
 
 The guide can answer portfolio questions right away. **Helpful** increases the weight of a reply. **Skip this answer** discourages that reply. **Teach Aero** saves a corrected answer for matching questions. Matching uses words in common and the current project, so check the result when the phrasing changes.
 
-### Memory and privacy
+### AI and memory
 
-Chat memory is on by default. The conversation, ratings and corrections are stored in IndexedDB for this site in the current browser profile. Anyone who shares the browser profile can see saved conversations. Avoid entering secrets.
+Aero opens without downloading any model weights. The product guide and Train Aero source index work locally. An already available browser model can generate answers when the cloud service is off. For general AI on phones and desktops, deploy the [Aero Worker](aero-backend/SETUP.md) and set the public endpoint in `aero-config.json`. The cloud service runs GPT-OSS 120B through Cloudflare Workers AI.
 
-- **Memory & AI** shows saved facts and corrections. **Load earlier messages** reveals older turns in groups of 28. The full local history stays available while browser storage permits.
-- **Memory off** hides earlier saved conversations and keeps new turns in the current tab only. Switching back restores the saved conversation and discards the temporary one.
-- **Export** downloads the current conversation and facts as JSON. **Clear all → Erase everything** removes chat history, facts and corrections for this site. Asking Aero to forget a fact leaves the original messages in the transcript.
-- Clearing site data or using private browsing can remove history. Memory is separate on localhost, the private preview and the public domain. There is no account sync or shared training data.
+- In cloud mode, general questions and up to four recent cloud exchanges are processed by Cloudflare. Choose **Memory and AI → Use this device only** to stop cloud answers. The service receives excerpts of private documents only if you turn on passage sharing for this tab and request an explanation or summary.
+- **Train Aero** accepts text PDFs, DOCX, PPTX, XLSX, TXT, Markdown, CSV, TSV and JSON. It retrieves relevant passages with citations, stores facts and learns from examples and corrections without changing the underlying model weights.
+- **Memory off** hides saved history and private sources, and keeps new turns only in this tab. Browser storage can be cleared. Anyone sharing this browser profile can access local information. Avoid entering secrets.
+- **Encrypted cloud backup** is opt-in. It includes up to 150 recent uncited conversation turns, chat facts and taught question-answer entries. It excludes file contents, pasted notes and cited answers. Backups expire 30 days after the last successful write. Save your recovery code privately. **Clear all** also requests deletion of any connected backup. A separate restored copy or an export stays until deleted separately.
+- **Website export** prepares reviewed public text for `aero-knowledge.json`. Direct publishing is optional and restricted to the owner with a server-configured key. Every published lesson is public, including in Git history. No automatic publishing occurs.
 
-Aero learns from local examples and selected conversation details. Its underlying model weights stay fixed. The guide uses a limited set of recent and relevant turns for each request. Repetition and factual mistakes are possible.
+## Local preview
 
-### Optional on-device generation
-
-Open **Memory & AI** to check device support. A browser model that is already installed can start automatically. New downloads require a click. Depending on the browser, the available option may be a native language model, Qwen 2.5 1.5B with WebGPU and WebLLM, or Qwen 2.5 0.5B with WebAssembly and Transformers.js.
-
-The CPU option needs roughly 550 MB of downloads. The WebGPU option can need 1–2 GB and the browser’s native model may need several GB. The browser can request model files again if caching is unavailable. External libraries and model files come from public hosts including jsDelivr and Hugging Face. Inference runs on the visitor’s device. The application sends no conversation to a hosted inference service and requires no API key.
-
-A slow device, a restricted network or limited memory may prevent generation. The built-in portfolio guide remains usable. Use the stop button to cancel a long reply and check important details against the linked repositories.
-
-## Run locally
 
 For a quick preview, extract the complete ZIP and open the top-level `index.html` in a desktop browser. The local preview bundle runs Aero from a file and both switches use explicit HTML paths. Opening the HTML inside a ZIP viewer can prevent assets from loading. Classic uses external fonts and Three.js when available, with an animated fallback for the robot.
 
-For normal browser storage and optional AI downloads, serve the site over localhost or HTTPS. From the directory containing the main `index.html`, start a static server with Python 3.
+For normal browser storage and public knowledge loading, serve the site over localhost or HTTPS. From the directory containing the main `index.html`, start a static server with Python 3.
 
 ```sh
 python -m http.server 8000
@@ -81,7 +73,7 @@ To restore the previous homepage at the root, revert the website upload commit. 
 | Page, layout and responsive styles | `index.html`, `style.css`, `studio.css` |
 | Scene, robot and expressions | `site.js`, `aero.js`, `gestures.js`, `expressions.js`, `anchors.js` |
 | Light, color and grain | `customize.js`, `atmosphere.js`, `atmosphere.css`, `grain.js` |
-| Tour, chat and inference | `tour.js`, `ask.js`, `memory.js`, `inference.js`, `model-worker.js` |
+| Tour, chat and inference | `tour.js`, `ask.js`, `memory.js`, `inference.js`, `aero-vault.js` |
 | Graphics, fonts and renderer | `assets/`, `vendor/` |
 
 The hosted site uses `site.js` and its modules directly. After JavaScript edits, regenerate the optional file preview bundle from the root using Node.js and esbuild.

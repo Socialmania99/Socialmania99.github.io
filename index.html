@@ -21,14 +21,14 @@
   <script>try{if(localStorage.getItem('sm-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="atmosphere.css?v=6">
-  <link rel="stylesheet" href="studio.css?v=10">
+  <link rel="stylesheet" href="studio.css?v=12">
   <script type="module">
     if(location.protocol==='file:'){
       document.querySelectorAll('a[href="./classic/"]').forEach(link=>link.href='./classic/index.html');
       const local=document.createElement('script');
       local.src='./local-preview.js';
       document.body.append(local);
-    }else await import('./site.js?v=10');
+    }else await import('./site.js?v=12');
   </script>
 </head>
 <body>
@@ -166,15 +166,71 @@
       </button>
       <button type="button" class="round" aria-label="Close guide"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     </div>
+    <div id="kb-tabs" role="group" aria-label="Aero workspace">
+      <button type="button" id="kb-chat" aria-pressed="true">Chat</button>
+      <button type="button" id="kb-train" aria-pressed="false">Train Aero<span id="kb-count">0</span></button>
+    </div>
+    <input id="kb-files" aria-label="Add knowledge files" type="file" hidden multiple>
+    <section id="kb-panel" aria-label="Train Aero" hidden>
+      <div id="kb-status" role="status" hidden></div>
+      <div id="kb-home">
+        <div class="kb-auto-row">
+          <div><h4>Learn from chat</h4><p>Save clear facts you share as you talk.</p></div>
+          <button type="button" id="kb-auto" role="switch" aria-label="Learn from chat" aria-checked="true"><span></span></button>
+        </div>
+        <button type="button" id="kb-drop">
+          <svg class="kb-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 17a5 5 0 0 1-.5-10A7 7 0 0 1 19 9a4 4 0 0 1 0 8M12 21V11m-4 4 4-4 4 4"/></svg>
+          <strong>Add research files</strong>
+          <span>Choose files or drop them here · 20 MB each</span>
+          <small>PDF, DOCX, PPTX, XLSX, TXT, MD, CSV, TSV, JSON</small>
+        </button>
+        <div class="kb-tools"><button id="kb-add" type="button"><svg class="kb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 11h8M12 7v8"/></svg>Teach a reply</button>
+        <button id="kb-paste" type="button"><svg class="kb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h5"/></svg>Paste notes</button></div>
+        <div class="kb-caption"><h4>Knowledge</h4><span id="kb-stats"></span></div>
+        <input id="kb-filter" type="search" aria-label="Find a source" placeholder="Find a source…" hidden>
+        <div id="kb-list"></div>
+        <p id="kb-local"></p>
+        <details class="kb-manage"><summary>Back up or share knowledge</summary>
+          <p>Private backups include your saved source text, even paused items. To restore a backup, add its JSON file above. Matching titles and questions are replaced.</p>
+          <div class="kb-actions"><button type="button" class="kb-action" id="kb-backup">Back up sources</button><button type="button" class="kb-action" id="kb-share">Website export</button></div>
+        </details>
+      </div>
+      <div id="kb-detail" hidden></div>
+    </section>
     <section id="brain-panel" hidden>
-      <h4>On-device AI</h4>
-      <p id="model-note" role="status">Checking this browser…</p>
-      <button type="button" class="pill" id="enable-ai" hidden>Enable AI</button>
+      <h4>Answer mode</h4>
+      <p id="model-note" role="status">Aero’s guide is ready. Checking for AI…</p>
+      <button type="button" class="pill" id="enable-ai" hidden>Use cloud AI</button>
+      <label class="passage-control" id="passage-control" hidden>
+        <input type="checkbox" id="share-passage">
+        <span>Let cloud AI explain matching private passages in this tab. Only excerpts are sent.</span>
+      </label>
+      <details id="vault-box" class="vault" hidden>
+        <summary>Encrypted cloud backup</summary>
+        <p id="vault-status" role="status">Optional • Off</p>
+        <p>Keep up to 150 recent chat turns, corrections, chat facts and taught replies. Files, notes and cited replies stay on this device. Backup expires 30 days after the last save.</p>
+        <div id="vault-new">
+          <button type="button" class="pill" id="vault-enable">Enable backup</button>
+          <label>Restore a copy on an empty device
+            <input id="vault-entry" class="key-field" type="password" autocomplete="off" spellcheck="false" placeholder="Private recovery code">
+          </label>
+          <button type="button" class="pill" id="vault-restore">Restore copy</button>
+        </div>
+        <div id="vault-saved" hidden>
+          <p>Anyone with your code can access your backup. Keep it in a password manager.</p>
+          <input type="password" id="vault-code" class="key-field" aria-label="Recovery code" autocomplete="off" spellcheck="false" readonly>
+          <div class="tools">
+            <button type="button" class="pill" id="vault-show">Show recovery code</button>
+            <button type="button" class="pill" id="vault-save">Save now</button>
+            <button type="button" class="pill" id="vault-delete">Delete backup</button>
+          </div>
+        </div>
+      </details>
       <h4>Chat memory</h4>
       <p id="memory-note"></p>
-      <p>Anyone using this browser profile can see saved chats. Avoid entering secrets. Corrections teach your own guide on this device.</p>
+      <p>Anyone using this browser profile can see saved chats. Avoid entering secrets. Corrections teach your guide. Private backups are optional. When memory is off, saved chats and private sources are hidden. New ones last only in this tab.</p>
       <div class="tools"><button type="button" class="pill" id="save-chats" aria-pressed="true">Memory on</button><button type="button" class="pill" id="export-chats">Export</button><button class="pill" id="clear-chats" type="button">Clear all</button></div>
-      <div id="delete-confirm" hidden><p>Erase all chats, learned facts and corrections for this site?</p>
+      <div id="delete-confirm" hidden><p>Erase this browser’s chats, corrections, private sources and any connected cloud backup? Published sources and other devices stay unchanged.</p>
       <button type="button" class="pill" id="erase">Erase everything</button> <button type="button" class="pill" id="keep">Cancel</button></div>
       <div id="known"></div>
       <button class="pill" type="button" id="back-chat">Back to chat</button>
@@ -182,7 +238,10 @@
     <div class="chat-body">
       <div class="exchange" id="thread" role="log" aria-label="Chat history" tabindex="0" aria-live="polite"></div>
       <div id="suggestions" role="group" aria-label="Suggested questions"></div>
+      <div id="cloud-notice" hidden></div>
+      <div id="kb-scope" hidden></div>
       <form id="ask-form" autocomplete="off">
+        <button type="button" id="kb-attach" aria-label="Add research files" title="Add research files"></button>
         <input type="text" id="question" aria-label="Ask Aero" placeholder="Ask Aero anything…" maxlength="1800" required>
         <button type="submit" aria-label="Ask question"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
       </form>

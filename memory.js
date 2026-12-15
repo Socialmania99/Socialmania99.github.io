@@ -43,7 +43,7 @@ export class Notebook{
     this.history.push(row);
     if(!row.q)return;
     this.examples.push({v:tokens(row.q),row});
-    for(const [k,v] of factsFor(row.q))this.facts.set(k,v);
+    for(const [k,v] of (row.kind==="Learned"?[]:factsFor(row.q)))this.facts.set(k,v);
     const omit=key(row.q).match(/^(?:please )?(?:do not|don t|dont|never|avoid) (?:say|mention|repeat|repeating|mentioning) (.+)$/)?.[1]?.replace(/ (?:again|anymore|please)$/,'');
     if(omit&&/^(?:it|this|that|the last answer|yourself|the same thing)$/.test(omit)){
       const prev=this.history.at(-2)?.text;if(prev)this.avoid.add(key(prev));
@@ -73,7 +73,7 @@ export class Notebook{
     const nearby=this.neighbors(query,project).filter(n=>n.i>=this.lastForget||n.row.correction).filter(n=>n.row.vote!==-1||n.row.correction).slice(0,4).map(x=>x.row);
     const selected=[...new Set([...this.history.slice(Math.max(this.lastForget,this.history.length-7)).reverse(),...nearby])];
     const facts=Array.from(this.facts,([k,v])=>k+' = '+v).reverse().join('\n').slice(0,850);
-    const log=selected.filter(r=>r.text&&!r.interrupted&&!r.forget?.length).map(r=>[r.q.slice(0,180),r.correction?.slice(0,300)|| (r.vote===-1?'[visitor disliked this answer]':r.text.slice(0,265))]);
+    const log=selected.filter(r=>r.text&&!r.refs?.length&&!r.interrupted&&!r.forget?.length).map(r=>[r.q.slice(0,180),r.correction?.slice(0,300)|| (r.vote===-1?'[visitor disliked this answer]':r.text.slice(0,265))]);
     const lessons=nearby.filter(x=>x.correction).map(r=>[r.q,r.correction]).slice(0,3);
     return {facts,relevantCorrections:lessons,recentAndRelated:log};
   }

@@ -1,6 +1,8 @@
+import {backupUI} from './aero-vault.js?v=1';
+import {training} from './training.js?v=2';
 import {library} from './repertoire.js?v=10';
-import { Notebook, database, key } from './memory.js';
-import { inference } from './inference.js?v=7';
+import { Notebook, database, key } from './memory.js?v=11';
+import { inference } from './inference.js?v=12';
 import { tricks } from './gestures.js?v=6';
 
 const $=s=>document.querySelector(s);
@@ -35,8 +37,8 @@ const topics=[
 ];
 const commands=[/goofy|funny|silly/,/angry|mad/,/hungry|cookie|snack/,/start coding|write code|coding mode/,/music|tune|sing/,/arcade|game|pong/,/love|hearts?/,/research|radar/,/dance|boogie/,/dizzy|spin/,/nap|sleep/,/launch|blast off|fly/,/wave|say hi/,/think|thinking/];
 const listSkills=key=>Array.from(document.querySelectorAll('.skills-grid li[data-category="'+key+'"] span'),el=>el.textContent).join(', ');
-const hello='Hi, I’m Aero. I can compare our products, find a shortcut or guide you to a section. You can even ask me to dance.';
-const first=['Which project fits?', 'What can you do?', 'Tell me a joke'];
+const hello='Hi, I’m Aero. Ask about our tools, attach research or teach me a reply in Train Aero. I’ll show the source when I use your files.';
+const first=['Which project fits?', 'How do I train Aero?', 'Tell me a joke'];
 const projectList=['Copyit','Archiv AI','Click Automator Pro'];
 
 export function setupAnswers(tour,acts){
@@ -53,7 +55,7 @@ export function setupAnswers(tour,acts){
   };
   function answer(raw){
     const q=raw.toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
-    if(/^(?:how (?:can|do) (?:you|i) (?:learn|teach|train)|teach (?:aero|you)|train (?:aero|you)|how does memory|(?:your |chat )?memory|(?:enable|load|on device) ai)/.test(q))return ['Use Teach Aero below any answer to save your correction. Open Memory & AI to view chat history, turn on a supported language model, export your chats or clear them. Only this browser profile learns your preferences.',[],['What do you remember about me?','Which project fits?']];
+    if(/^(?:how (?:can|do) (?:you|i) (?:learn|teach|train)|teach (?:aero|you)|train (?:aero|you)|how does memory|(?:your |chat )?memory|(?:enable|load|on device) ai)/.test(q))return ['Open Train Aero to add a text PDF, notes or a question and answer. For example, type “Remember that Project Nova launches in April” and then ask “When does Project Nova launch?” Use Teach Aero under a reply to correct it. Aero keeps files here. You can allow excerpts in Memory and AI. Website export lets you choose what visitors can use.',[],['What do you remember about me?','Which project fits?']];
     if(/classic|old (?:site|version|website)|original (?:site|version|website)/.test(q))return ['Choose Classic beside Contact to visit the Classic site. Use Aero in the same spot to come back.',[['Classic site','./classic/']],first];
     if(/tour|pin (aero|the robot|you)|move (aero|the robot|you)|follow (my )?(cursor|mouse)|guide position/.test(q))return ['Scroll either way to take me through the projects. Drag the little robot to pin me. In Customize → Guide, pick Left or Right to follow the page again, or Cursor to follow your mouse. Tap me for a tip.',[path('Start at About','about')],['How do sounds work?','How do I change colors?']];
     if(/\b(sounds?|mute|volume|unmute|ambien(t|ce))\b/.test(q))return ['All 14 reactions have sound loops. Tap Play Aero to browse them. Customize → Guide has separate volume controls and five ambient tracks. To hear automatic reactions, turn on their sound in Customize → Motion.',[path('Play with Aero','home')],['How do I move Aero?','Dance']];
@@ -110,7 +112,7 @@ export function setupAnswers(tour,acts){
       return [openedAt<0?'You’re at the top. About is the first stop.':'You’re at '+names[openedAt]+'. I can take you straight to '+names[i]+'.',[path('Go to '+names[i],ids[i])],topics[i]];
     }
     if(/who are you|what can you do|^(?:bot|aero|hello|hi|help)$|guide|tour/.test(q))return [hello,defaultLinks,['Which project fits?','Dance','Tell me a joke']];
-    return ['I can help you explore our products or learn an answer you give me. Open Memory & AI to check this browser’s language model options.',defaultLinks,first,true];
+    return ['I can help you explore our products or learn an answer you give me. Open Memory & AI to see which answer mode is available.',defaultLinks,first,true];
   }
   function run(idx){
     acts.unlock?.();
@@ -125,8 +127,8 @@ export function setupAnswers(tour,acts){
   }
 
   const book=new Notebook(),store=database();
-  const aiButton=$('#enable-ai'),send=form.querySelector('button'),arrow=send.innerHTML;
-  let busy=null,saving=true,working=true,shown=0,brain=null,seq=0;
+  const aiButton=$('#enable-ai'),send=form.querySelector('button[type=submit]'),arrow=send.innerHTML;
+  let busy=null,saving=true,working=true,shown=0,brain=null,vault=null,seq=0;
   try{saving=localStorage.getItem('aero-save')!=='off'}catch{}
   function create(tag,cls,content){
     const el=document.createElement(tag);if(cls)el.className=cls;
@@ -136,12 +138,17 @@ export function setupAnswers(tour,acts){
   function btn(label,fn,cls=''){
     const b=create('button',cls,label);b.type='button';b.onclick=fn;return b;
   }
-  function state({state,line,action,method}){
-    $('#brain-state').textContent=state==='ready'?method+' · On device':state==='loading'?'Loading AI…':'Product guide';
+  const scrollEnd=()=>{thread.scrollTop=thread.scrollHeight};
+  function state({mode,line,action,method,shared}){
+    $('#brain-state').textContent=method;
     $('#model-note').textContent=line;
     aiButton.hidden=!action;aiButton.textContent=action;
+    const cloud=mode==='cloud';
+    $('#passage-control').hidden=!cloud;$('#share-passage').checked=shared;
+    $('#cloud-notice').hidden=!cloud;
+    $('#cloud-notice').textContent=shared?'Cloud AI can use matching excerpts in this tab.':'General questions and recent cloud replies go to Cloudflare AI.';
+    vault?.draw();
   }
-  const scrollEnd=()=>{thread.scrollTop=thread.scrollHeight};
   function stats(){
     const count=book.history.length,num=book.history.filter(x=>x.correction).length;
     $('#memory-caption').textContent=(!working?'Session only':saving?'Saved on this device':'Session only')+' · Memory & AI';
@@ -159,16 +166,18 @@ export function setupAnswers(tour,acts){
       for(const r of book.history.filter(x=>x.correction))known.append(create('p','',r.q+'\n'+r.correction));
     }
     $('#export-chats').disabled=!count;
+    vault?.draw();
   }
   function memoryPanel(open){
     panel.hidden=!open;
     $('#brain').setAttribute('aria-expanded',open);
     $('#delete-confirm').hidden=true;
-    if(open){stats();panel.scrollTop=0}
+    if(open){kb.close();stats();panel.scrollTop=0}
     else {requestAnimationFrame(scrollEnd)}
   }
   const persist=row=>{
     if(working&&saving)store.put(row).catch(()=>{working=false;stats()});
+    if(!row.interrupted&&saving)vault?.change();
   };
   function suggest(options){
     choices.replaceChildren();
@@ -228,7 +237,8 @@ export function setupAnswers(tour,acts){
     card.className='bot';
     const reply=create('p','',row.text);
     card.replaceChildren(create('div','byline','Aero'+(row.kind?' · '+row.kind:'')),reply);
-    if(row.generated)card.append(create('small','learned','Generated on this device. Check important details.'));
+    if(row.generated)card.append(create('small','learned',row.cloud?'Cloud AI · Check important details.':'Generated on this device. Check important details.'));
+    kb.decorate(row,card);
     destinations(row,card);
     if(row.q&&!row.interrupted)feedback(row,card);
     return card;
@@ -249,27 +259,54 @@ export function setupAnswers(tour,acts){
     }
     suggest(openedAt>=0?[...topics[openedAt],'Next stop']:visible.length?['What do you remember about me?','Which project fits?','Dance']:first);
   }
+  brain=inference(state);
+  const kb=training({input,showMemory:memoryPanel,canEdit:()=>!busy&&!vault?.busy,publisher:{
+    ready:()=>brain.enabled&&brain.service?.owner,
+    send:(token,data)=>brain.post('publish',data,{token})
+  }});
+  vault=backupUI({brain,kb,book,saving:()=>saving&&working,canEdit:()=>!busy&&!kb.waiting,
+    restore:async({turns,lessons})=>{
+      if(!saving||!working||book.history.length||kb.model.local.length)throw Error('Browser changed');
+      if(lessons.length)await kb.model.add(lessons);
+      await Promise.all(turns.map(row=>store.put({...row,links:[]})));
+      loaded=restore();await loaded;showHistory();
+    }});
+  kb.model.onchange=()=>vault.change();
+  $('#share-passage').onchange=e=>brain.share(e.target.checked);
+
   async function restore(){
     let rows=[];
     try{if(saving)rows=await store.all()}catch{working=false}
+    await kb.load(saving);
     book.rebuild(rows);product=rows.at(-1)?.project??-1;
     jokes=rows.filter(r=>/joke|laugh/i.test(r.q)).length;
     stats();return true;
   }
   let loaded=restore();
-  function local(raw){
+  async function local(raw){
     const q=key(raw),recall=book.respond(raw,product);
+    const direct=/^(?:please )?(?:remember|learn|teach|note|save fact)\b/.test(q);
+    const trainingHelp=/^(?:(?:how (?:do i|can i|to)|can i|show me how to) (?:train|teach) (?:you|aero|the bot)|how (?:can|do) you learn|how to import files|how does (?:training|auto learning) work|train aero|teach aero|train you|teach you)$/.test(q);
+    if(trainingHelp)return {text:'Open Train Aero to add files, paste notes or save a question and answer. You can also type “Remember that Nova launches in April” or “Teach: When does Nova launch? => In April.” Correct replies with Teach Aero. Sharing excerpts, encrypted backups and website publishing are optional.',kind:'Guide',options:['What do you remember about me?','Which project fits?']};
+    if(!recall||direct&&recall.kind!=='Taught reply'){
+      const learned=await kb.learn(raw);
+      if(learned)return learned;
+    }
+    if(!recall&&!/^(?:play |show me the projects|tell me a joke|what can you do|what do you remember|dance$|hello$|next stop$|repeat that)/.test(q)){
+      const grounded=kb.search(raw,book);
+      if(grounded)return grounded;
+    }
     if(recall)return {...recall,options:['What do you remember about me?','Explore projects','Tell me a joke']};
     if(/^(?:don t repeat|do not repeat|something else|anything else|more|continue|go on|another feature|tell me more)/.test(q)&&product>=0)raw='Tell me more';
     if(/^(?:repeat that|say that again|repeat your last (?:answer|message))$/.test(q)){
-      const previous=book.history.filter(r=>r.text&&!r.interrupted&&r.vote!==-1).at(-1);
+      const previous=book.history.filter(r=>r.text&&!r.refs?.length&&!r.interrupted&&r.vote!==-1).at(-1);
       if(previous)return {text:previous.text,links:previous.links,options:first,kind:'Recap'};
     }
     const [reply,links,options,unknown]=answer(raw);
     const old=book.replies.has(key(reply)),rejected=book.blocked(reply);
     let text=reply;
     const follow=book.neighbors(raw,product).find(n=>n.strength>.68&&n.row.vote===1&&n.row.text&&!book.blocked(n.row.text));
-    if(unknown&&follow&&!follow.exact&&!follow.row.interrupted)return {text:'You marked an earlier answer as helpful. Here’s the relevant part.\n'+follow.row.text.slice(0,400),links:follow.row.links,options:first,kind:'Recall'};
+    if(unknown&&follow&&!follow.row.refs?.length&&!follow.exact&&!follow.row.interrupted)return {text:'You marked an earlier answer as helpful. Here’s the relevant part.\n'+follow.row.text.slice(0,400),links:follow.row.links,options:first,kind:'Recall'};
     if((old||rejected)&&!q.includes('repeat that')){
       const p=products[product];
       const related=p?[p.extras,p.keys,p.about]:[
@@ -287,7 +324,7 @@ export function setupAnswers(tour,acts){
     return {text,links,options,kind:'Guide',unknown,base:reply};
   }
   async function ask(question){
-    const q=question.trim();if(!q||busy)return;
+    const q=question.trim();if(!q||busy||kb.waiting||vault.restoring)return;
     const controller=new AbortController();busy=controller;
     await loaded;
     input.value='';input.blur();suggest([]);
@@ -295,36 +332,54 @@ export function setupAnswers(tour,acts){
     card.append(title,line);thread.append(create('p','human',q),card);scrollEnd();
     send.setAttribute('aria-label','Stop response');send.textContent='■';
     input.required=false;input.readOnly=true;
-    const plan=local(q);
-    const row={id:Date.now().toString().padStart(15,'0')+'-'+String(seq++).padStart(5,'0')+'-'+Math.random().toString(36).slice(2,10),time:new Date().toISOString(),q,text:plan.text,kind:plan.kind,project:product,links:plan.links||[],forget:plan.forget};
+    let plan;
+    try{plan=await local(q)}
+    catch(error){plan={text:'I couldn’t finish that request. '+error.message,kind:'Aero',options:[]}}
+    if(controller.signal.reason==='erase'){busy=null;send.innerHTML=arrow;send.setAttribute('aria-label','Ask question');input.required=true;input.readOnly=false;return}
+    const row={id:Date.now().toString().padStart(15,'0')+'-'+String(seq++).padStart(5,'0')+'-'+Math.random().toString(36).slice(2,10),time:new Date().toISOString(),q,text:plan.text,kind:plan.kind,project:product,links:plan.links||[],refs:plan.refs,forget:plan.forget};
     let timer;
-    if(brain?.state==='ready')persist({...row,text:'Response interrupted.',interrupted:true,kind:'',links:[]});
+    if(brain.mode!=='guide')persist({...row,text:'Response interrupted.',interrupted:true,kind:'',links:[]});
     try{
       const action=row.links.some(l=>typeof l[1]==='number'||l[1]==='./classic/');
       const request=plan.unknown||/\b(?:detail|explain|why|compare|example|help me|explanation)\b/i.test(q)||q.length>65;
-      if(brain?.state==='ready'&&row.kind==='Guide'&&!action&&request){
-        title.textContent='Aero · '+brain.method;
-        line.textContent='Thinking on this device…';
-        timer=setTimeout(()=>controller.abort('timeout'),brain.method==='Qwen 0.5B'?150000:60000);
-        const reference=plan.unknown?'':plan.text+' '+(product>=0?products[product].about+' '+products[product].keys:'');
-        const result=await brain.generate({question:q,context:book.context(q,product),reference},partial=>{
+      const explain=!!plan.grounding&&/\b(explain|rewrite|simplify|translate|paraphrase|summari[sz]e)\b/i.test(q);
+      const privateSource=!!plan.refs?.some(ref=>!kb.model.all.find(s=>s.id===ref.id)?.public);
+      const eligible=(row.kind==='Guide'&&request||explain)&&!action;
+      const visibleCloud=brain.mode==='cloud';
+      if(eligible&&brain.mode==='guide')await Promise.race([brain.checked,new Promise(r=>setTimeout(r,1000))]);
+      if(!controller.signal.aborted&&eligible&&(brain.mode!=='cloud'||visibleCloud)&&brain.accepts(privateSource)){
+        const cloud=brain.mode==='cloud';
+        title.textContent=cloud?'Aero · GPT-OSS 120B':'Aero · Browser AI';
+        line.textContent=cloud?'Thinking…':'Thinking on this device…';
+        timer=setTimeout(()=>controller.abort('timeout'),55000);
+        const reference=explain||plan.unknown?'':plan.text+' '+(product>=0?products[product].about+' '+products[product].keys:'');
+        const previous=book.history.slice(book.lastForget).filter(t=>t.cloud&&!t.interrupted&&!t.refs?.length&&!t.correction&&t.vote!==-1).slice(-4).map(t=>[t.q.slice(0,320),t.text.slice(0,620)]);
+        const result=await brain.generate({question:q,previous,context:explain?{}:book.context(q,product),reference,
+          evidence:explain?String(plan.grounding).slice(0,3500):'',privateSource},partial=>{
           if(controller.signal.aborted||book.blocked(partial))return;
           const nearBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
           line.textContent=partial;
           if(nearBottom)scrollEnd();
         },controller.signal);
-        const normalized=key(result);
-        if(normalized&&!book.replies.has(normalized)&&!book.blocked(normalized)){
-          row.text=result.trim();row.kind=brain.method;
+        const normalized=key(result.text);
+        if(normalized&&!book.blocked(normalized)){
+          row.text=result.text.trim();row.kind=result.method;
           if(plan.unknown)row.links=[];
-          row.generated=true;
+          row.generated=true;row.cloud=result.mode==='cloud';
+          if(result.example?.reply&&!row.refs?.length){
+            const found=kb.model.all.find(s=>s.public&&s.title===result.example.title);
+            row.refs=[{title:result.example.title||'Website',label:result.example.label||'Approved reply',quote:result.example.reply,id:found?.id}];
+          }
         }
       }
-    }catch{
-      if(controller.signal.reason!=='visitor')row.kind='Guide · AI unavailable';
+    }catch(error){
+      if(controller.signal.reason!=='visitor'){
+       row.kind=error.status===429?'Guide · AI limit reached':'Guide · AI unavailable';
+       if(plan.unknown)row.text=error.status===429?'I’ve reached the cloud AI limit. Try later or ask me about a saved source.':'I couldn’t reach the AI service. I can still use saved sources and answer product questions.';
+      }
     }finally{
       clearTimeout(timer);
-      if(controller.signal.reason==='visitor'){row.text='Response stopped.';row.kind='';row.links=[];row.interrupted=true}
+      if(controller.signal.reason==='visitor'){row.text='Response stopped.';row.kind='';row.links=[];row.refs=[];row.interrupted=true}
       else if(controller.signal.aborted)row.kind='Guide · AI timed out';
       if(controller.signal.reason!=='erase'){
         book.add(row);persist(row);bubble(row,card);
@@ -336,8 +391,8 @@ export function setupAnswers(tour,acts){
   }
   async function open(){
     $('#reactions').close();acts.clear();
-    if(!brain)brain=inference(state);
-    openedAt=tour.index;memoryPanel(false);modal.showModal();
+    vault.draw();
+    openedAt=tour.index;memoryPanel(false);kb.close();modal.showModal();
     await loaded;
     if(openedAt>=1&&openedAt<=3)product=openedAt-1;
     if(!busy)showHistory();requestAnimationFrame(scrollEnd);
@@ -351,9 +406,9 @@ export function setupAnswers(tour,acts){
   $('#brain').onclick=()=>memoryPanel(panel.hidden);
   $('#memory-caption').onclick=()=>memoryPanel(true);
   $('#back-chat').onclick=()=>memoryPanel(false);
-  aiButton.onclick=()=>{if(!busy)brain.toggle()};
+  aiButton.onclick=()=>{if(!busy&&!vault.busy)brain.toggle()};
   $('#save-chats').onclick=async()=>{
-    if(busy)return;
+    if(busy||kb.waiting||vault.busy)return;
     saving=!saving;try{localStorage.setItem('aero-save',saving?'on':'off')}catch{}
     loaded=restore();await loaded;showHistory();
   };
@@ -364,10 +419,15 @@ export function setupAnswers(tour,acts){
   $('#clear-chats').onclick=()=>{$('#delete-confirm').hidden=false};
   $('#keep').onclick=()=>{$('#delete-confirm').hidden=true};
   $('#erase').onclick=async()=>{
+    if(vault.busy||kb.waiting)return;
     busy?.abort('erase');
-    try{await store.clear()}catch{working=false}
+    const hadBackup=vault.connected;
+    await vault.erase();
+    await loaded;
+    try{await Promise.all([store.clear(),kb.clear()])}catch{working=false}
     book.reset();shown=0;jokes=0;product=-1;input.value='';showHistory();stats();
     $('#delete-confirm').hidden=true;
+    if(hadBackup&&vault.connected)$('#memory-note').textContent='Local copy cleared. Delete the remaining cloud backup under Encrypted cloud backup.';
     if(!working)$('#memory-note').textContent='Session cleared. Browser storage could not be verified.';
   };
   form.onsubmit=e=>{e.preventDefault();if(busy)busy.abort('visitor');else ask(input.value)};
