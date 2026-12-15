@@ -1,10 +1,10 @@
 import {prefs,reduced,controls,adjust} from './customize.js?v=6';
-import { setupAnswers } from './ask.js?v=6';
-import { guide } from './tour.js?v=6';
+import { setupAnswers } from './ask.js?v=7';
+import { guide } from './tour.js?v=7';
 import { reactions, poses, movement, melody, articulate, jointPhase, periods, rest } from './gestures.js?v=6';
 import { anchors, filmAxes } from './anchors.js?v=6';
 import { createDisplay } from './expressions.js';
-import { createAtmosphere } from './atmosphere.js?v=6';
+import { createAtmosphere } from './atmosphere.js?v=7';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const html = document.documentElement;
@@ -116,7 +116,7 @@ feedback.onsubmit=e=>{
   const repo={general:'Copyit',copyit:'Copyit',archiv:'archiv-ai',click:'Click-Automator-Pro'}[values.get('project')];
   const url=new URL('https://github.com/Socialmania99/'+repo+'/issues/new');
   url.searchParams.set('title','['+values.get('type')+'] '+message.slice(0,60).replace(/\s+/g,' '));
-  url.searchParams.set('body',message+'\n\n---\nFrom: '+(name||'anonymous')+'\nAbout: '+controls.project.selectedOptions[0].textContent+'\nSent from the Social Mania website');
+  url.searchParams.set('body',message+'\n\n---\nFrom: '+(name||'anonymous')+'\nAbout: '+controls.project.selectedOptions[0].textContent+'\nSent from the Socialmania99 website');
   const anchor=document.createElement('a');
   anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';
   anchor.textContent='Review your draft on GitHub';
