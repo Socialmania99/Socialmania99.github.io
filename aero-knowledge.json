@@ -2,6 +2,17 @@
   "format": "aero-sources-1",
   "sources": [
     {
+      "title": "Where is the Classic website switch?",
+      "kind": "Q&A",
+      "sections": [
+        {
+          "label": "Saved reply",
+          "text": "Select Classic beside Contact in the navigation bar to explore the original website. Select Aero in the same position to return to the interactive experience.",
+          "question": "Where is the Classic website switch?"
+        }
+      ]
+    },
+    {
       "title": "Aero · Research and memory",
       "kind": "JSON",
       "sections": [
@@ -19,27 +30,6 @@
           "label": "Cloud settings",
           "text": "Open Memory and AI using the sliders in the chat window, then choose Use this device only. You can still search your saved sources and use the built-in product guide. Generated answers on the device require a compatible browser model.",
           "question": "Can I use Aero without sending my questions to cloud AI?"
-        }
-      ]
-    },
-    {
-      "title": "Click Automator Pro · Recording and replay",
-      "kind": "JSON",
-      "sections": [
-        {
-          "label": "First recording",
-          "text": "Use Click Automator Pro to record the mouse and keyboard steps. Try a short sequence in a blank document first, then replay it at a speed you can follow.",
-          "question": "How can I repeat clicks and keystrokes on Windows?"
-        },
-        {
-          "label": "Playback speed",
-          "text": "Yes. Reduce the replay speed and watch one complete run. If a window opens too late for the next click, slow the sequence down further and check the starting window.",
-          "question": "Can I slow down a Click Automator Pro recording?"
-        },
-        {
-          "label": "Choose a tool",
-          "text": "Use Copyit when you need the same text or link again. Use Click Automator Pro when the work involves a sequence of clicks and keystrokes, such as moving between fields in a form.",
-          "question": "Should I use Copyit or Click Automator Pro for repetitive work?"
         }
       ]
     },
@@ -82,6 +72,27 @@
           "label": "Export",
           "text": "Choose CSV. Open it in your spreadsheet app to sort or filter the rows. Copyit also supports JSON, plain text and Markdown.",
           "question": "Which Copyit export format works well for a spreadsheet?"
+        }
+      ]
+    },
+    {
+      "title": "Click Automator Pro · Recording and replay",
+      "kind": "JSON",
+      "sections": [
+        {
+          "label": "First recording",
+          "text": "Use Click Automator Pro to record the mouse and keyboard steps. Try a short sequence in a blank document first, then replay it at a speed you can follow.",
+          "question": "How can I repeat clicks and keystrokes on Windows?"
+        },
+        {
+          "label": "Playback speed",
+          "text": "Yes. Reduce the replay speed and watch one complete run. If a window opens too late for the next click, slow the sequence down further and check the starting window.",
+          "question": "Can I slow down a Click Automator Pro recording?"
+        },
+        {
+          "label": "Choose a tool",
+          "text": "Use Copyit when you need the same text or link again. Use Click Automator Pro when the work involves a sequence of clicks and keystrokes, such as moving between fields in a form.",
+          "question": "Should I use Copyit or Click Automator Pro for repetitive work?"
         }
       ]
     }
