@@ -1,5 +1,5 @@
 import {prefs} from './customize.js?v=6';
-import { grainField } from './grain.js?v=7';
+import { grainField } from './grain.js?v=8';
 // Colour stops are shared by the field, UI, and the robot's two light sources.
 const palettes = {
   Prism:  ['#61e6ff','#85a4ff','#ff8bc4','#bfeaff'],

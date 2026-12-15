@@ -1,3 +1,4 @@
+import {library} from './repertoire.js?v=9';
 import { Notebook, database, key } from './memory.js';
 import { inference } from './inference.js?v=7';
 import { tricks } from './gestures.js?v=6';
@@ -55,8 +56,14 @@ export function setupAnswers(tour,acts){
     if(/^(?:how (?:can|do) (?:you|i) (?:learn|teach|train)|teach (?:aero|you)|train (?:aero|you)|how does memory|(?:your |chat )?memory|(?:enable|load|on device) ai)/.test(q))return ['Use Teach Aero below any answer to save your correction. Open Memory & AI to view chat history, turn on a supported language model, export your chats or clear them. Only this browser profile learns your preferences.',[],['What do you remember about me?','Which project fits?']];
     if(/classic|old (?:site|version|website)|original (?:site|version|website)/.test(q))return ['Choose Classic beside Contact to visit the Classic site. Use Aero in the same spot to come back.',[['Classic site','./classic/']],first];
     if(/tour|pin (aero|the robot|you)|move (aero|the robot|you)|follow (my )?(cursor|mouse)|guide position/.test(q))return ['Scroll either way to take me through the projects. Drag the little robot to pin me. In Customize → Guide, pick Left or Right to follow the page again, or Cursor to follow your mouse. Tap me for a tip.',[path('Start at About','about')],['How do sounds work?','How do I change colors?']];
-    if(/\b(sounds?|mute|volume|unmute|ambien(t|ce))\b/.test(q))return ['Click me on the homepage to play one of 14 sounds. Automatic reactions are quiet. Use the speaker beneath me to mute the effects, or set the volume in Customize → Guide. Ambient sound has a separate switch.',[path('Play with Aero','home')],['How do I move Aero?','Dance']];
-    if(/\b(grain|grains|texture|grunge)\b/.test(q))return ['Move your pointer across the background to shift the grains. Click or tap to spread them farther. They settle in five seconds by default. Customize → Effects lets you change the spread, return time and density.',[],['How do I change colors?','How do I move Aero?']];
+    if(/\b(sounds?|mute|volume|unmute|ambien(t|ce))\b/.test(q))return ['All 122 reactions have sound loops. Tap Play Aero to browse them. Customize → Guide has separate volume controls and five ambient tracks. To hear automatic reactions, turn on their sound in Customize → Motion.',[path('Play with Aero','home')],['How do I move Aero?','Dance']];
+    if(/\b(grain|grains|texture|grunge)\b/.test(q))return ['Move your pointer across the background to shift the grains. Click or tap to scatter the grains around that spot. They settle in five seconds by default. Customize → Effects lets you change the spread, return time and density.',[],['How do I change colors?','How do I move Aero?']];
+    const requested=q.replace(/^(?:please )?(?:play |show me |do |try |perform )/,'').replace(/ (?:animation|reaction|please)$/,'');
+    const move=library.findIndex(item=>item.label.toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim()===requested.replace(/ and /g,' '));
+    if(move>=0 && !/^(hello|hi)$/.test(q)){
+      const label=library[move].label;
+      return ['I can play '+label+' on the homepage.',[[label+' on the hero',move]],['Coffee Sip','Happy Dance','Friendly Wave']];
+    }
     const copy=/copy ?it|clipboard|clip(s|ping)?\b|snippets?|copied|copy text|save links/.test(q);
     const archiv=/archiv|chatgpt|claude|gemini|notion|obsidian|pdf|chats?|conversations?/.test(q);
     const click=/automate?|auto click|record.*mouse|repeat.*click|replay/.test(q);
@@ -106,6 +113,7 @@ export function setupAnswers(tour,acts){
     return ['I can help you explore our products or learn an answer you give me. Open Memory & AI to check this browser’s language model options.',defaultLinks,first,true];
   }
   function run(idx){
+    acts.unlock?.();
     modal.close();
     const home=$('#home');
     let n=0;
@@ -171,7 +179,7 @@ export function setupAnswers(tour,acts){
   function destinations(row,card){
     const actions=create('div','actions-row');
     for(const [title,to] of row.links||[]){
-      if(typeof to==='number'&&tricks[to])actions.append(btn(title,()=>run(to)));
+      if(typeof to==='number'&&library[to])actions.append(btn(title,()=>run(to)));
       else if(typeof to==='string'){
         const a=create('a','',title);
         if(to.startsWith('#')||to==='./classic/')a.onclick=()=>modal.close();
