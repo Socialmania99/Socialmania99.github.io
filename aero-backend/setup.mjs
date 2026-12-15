@@ -15,10 +15,45 @@ export function validate(value){
  if(u.protocol!=='https:'||u.origin!==value.trim().replace(/\/$/,'')||!/^socialmania99-aero\.[a-z0-9-]+\.workers\.dev$/.test(u.hostname))throw Error('Use the HTTPS workers.dev root address of your own socialmania99-aero Worker.');
  return u.origin;
 }
-async function command(cwd){
+// Run only fixed Wrangler commands. No login codes or tokens are read or logged here.
+function startWrangler(cwd,subcommand,stdio){
+ const args=['--yes','wrangler@4',...subcommand];
  const win=process.platform==='win32';
- const args=['--yes','wrangler@4','deploy'];
- const proc=spawn(win?'npx.cmd':'npx',args,{cwd,shell:win,stdio:['inherit','pipe','pipe'],env:{...process.env,NO_COLOR:'1',WRANGLER_SEND_METRICS:'false'}});
+ const exe=win?(process.env.ComSpec||'cmd.exe'):'npx';
+ const params=win?['/d','/s','/c','npx.cmd '+args.join(' ')]:args;
+ return spawn(exe,params,{cwd,stdio,env:{...process.env,NO_COLOR:'1',WRANGLER_SEND_METRICS:'false'}});
+}
+function result(proc){
+ return new Promise((resolve,reject)=>{
+  proc.once('error',()=>reject(Error('Could not start the command. Check Node.js, npm and npx in this terminal.')));
+  proc.once('close',(code,signal)=>{
+   if(signal||code===null||code===130)reject(Error('Command cancelled. Stopping setup.'));
+   else resolve(code);
+  });
+ });
+}
+async function preflight(){
+ for(const path of ['check.mjs','worker.mjs','wrangler.jsonc'])await readFile(join(dir,path));
+ const test=spawn(process.execPath,[join(dir,'check.mjs')],{cwd:dir,stdio:'inherit'});
+ if(await result(test)!==0)throw Error('The local backend check failed. No deployment attempted.');
+ const cwd=await mkdtemp(join(tmpdir(),'aero-login-'));
+ try{
+  // --json has a documented non-zero exit status for a missing login.
+  // Ignore the account JSON. Only the ordinary, interactive whoami is shown.
+  const signedIn=async()=>await result(startWrangler(cwd,['whoami','--json'],'ignore'))===0;
+  console.log('Checking the Cloudflare sign-in…');
+  if(!await signedIn()){
+   console.log('Starting Cloudflare device sign-in. Keep this window open. Approve only your own matching code. Never share it.');
+   const code=await result(startWrangler(cwd,['login','--device'],'inherit'));
+   if(code!==0)throw Error('Device sign-in did not complete. Rerun setup for a fresh code. No deployment attempted.');
+   if(!await signedIn())throw Error('Cloudflare sign-in could not be confirmed. Check the network and run npx --yes wrangler@4 whoami. No deployment attempted.');
+  }
+  if(await result(startWrangler(cwd,['whoami'],'inherit'))!==0)throw Error('Could not show your account. Stopping before deployment.');
+  console.log('Check that the account shown above is the one you want to use.');
+ }finally{await rm(cwd,{force:true,recursive:true})}
+}
+async function command(cwd){
+ const proc=startWrangler(cwd,['deploy'],['inherit','pipe','pipe']);
  let log='';
  for(const stream of [proc.stdout,proc.stderr])stream.on('data',chunk=>{process.stdout.write(chunk);log+=chunk.toString()});
  await new Promise((resolve,reject)=>{
@@ -69,12 +104,18 @@ async function main(){
   const cfg=JSON.parse(await readFile(config,'utf-8'));
   return verify(validate(cfg.endpoint));
  }
- if(flag&&flag!=='--connect')throw Error('Use no flag, --connect https://your-worker-url or --check.');
+ if(flag&&flag!=='--connect'&&flag!=='--login-only')throw Error('Use no flag, --login-only, --connect https://your-worker-url or --check.');
+ if(!flag||flag==='--login-only'){
+  await preflight();
+  if(flag==='--login-only'){console.log('Cloudflare sign-in verified. No deployment attempted.');return}
+ }
  const rl=createInterface({input:process.stdin,output:process.stdout});
  try{
   console.log(flag?'This tests your existing Worker.':'This deploys or updates socialmania99-aero in the Cloudflare account signed in through Wrangler.');
   console.log('The check uses one live inference and a disposable memory record. Cloudflare limits or charges can apply.');
-  if((await rl.question('Type YES to continue  ')).trim()!=='YES'){console.log('No changes made.');return}
+  if((await rl.question('Type Yes to continue or press Enter to cancel  ')).trim().toUpperCase()!=='YES'){
+   console.log('Cancelled. No deployment or live check started.');return;
+  }
  }finally{rl.close()}
  const endpoint=flag?validate(process.argv[3]):await deploy();
  console.log('Worker address  '+endpoint);

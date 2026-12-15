@@ -4,22 +4,34 @@
 
 The download is unconnected. No account, keys, example conversations or research documents are bundled. You can preview the built-in guide, training tools and all 14 reactions without deployment.
 
-## 1. Prepare the upload on Windows
+## 1. Fix sign-in on Windows
 
-1. Keep a backup of your [website repository](https://github.com/Socialmania99/Socialmania99.github.io) using **Code → Download ZIP**.
-2. Extract **Socialmania99-Aero-AI-Upload.zip** with **Extract All**. This update already includes the earlier research and training upgrade. You need only this ZIP to update the current website.
-3. Install [Node.js 24 LTS](https://nodejs.org/en/download) with npm on the owner's computer. Open a [Cloudflare account](https://dash.cloudflare.com/) and set up its Workers subdomain if prompted. You can keep your existing website DNS and GitHub Pages settings.
-4. In File Explorer, open the extracted folder that contains `index.html` and `aero-backend`. Click its address bar, type `cmd` and press Enter. Run the following lines one at a time.
+If you already extracted the website, keep using that folder. The login repair ZIP contains only this guide and the replacement setup script. It preserves the website, Worker code and endpoint settings.
 
-```bat
-node --version
-node aero-backend/check.mjs
-npx --yes wrangler@4 login
-npx --yes wrangler@4 whoami
-node aero-backend/setup.mjs
+1. If the old login is waiting in PowerShell, press **Ctrl+C** once. Close the failed localhost tab. Start a fresh authorization each time. Keep your callback URLs and login codes private.
+2. Extract **Aero-Windows-Login-Fix.zip**. Copy its **aero-backend** folder into the website folder next to **index.html**. Merge the folders and replace just **setup.mjs** and **SETUP.md**. Keep **check.mjs**, **worker.mjs** and **wrangler.jsonc**. Avoid nesting a second aero-backend folder.
+3. Open the website folder in File Explorer. Type **powershell** in its address bar and press Enter. Run only this command.
+
+```powershell
+node .\aero-backend\setup.mjs
 ```
 
-The second command checks the software locally using test responses. Sign in to Cloudflare in the browser when Wrangler opens it. Verify the account shown by **whoami**. The last command deploys or updates the Worker named `socialmania99-aero` after you type **YES**. If that name is already in use for a different project in your account, stop before confirming.
+The updated installer checks the backend locally, checks your Wrangler session and opens device login only when required. Compare the code shown by Cloudflare with the one from this terminal. Keep the terminal open until sign-in succeeds. If the browser does not open, use the [Cloudflare device page](https://dash.cloudflare.com/oauth2/device) and the fresh code printed in PowerShell. Start again if the code expires.
+
+The script displays the active Cloudflare account before deployment. Check it carefully. Type **Yes** and press Enter to deploy or update **socialmania99-aero**. The installer accepts **Yes**, **YES** and **yes**. Any other answer cancels deployment. If you have a different Worker with the same name, cancel.
+
+To check sign-in alone, you can run `node .\aero-backend\setup.mjs --login-only`. This skips deployment and AI usage. You can then run the normal setup command when ready.
+
+### Manual recovery using the original installer
+
+Use [Node.js 24 LTS](https://nodejs.org/en/download), npm and your [Cloudflare account](https://dash.cloudflare.com/). Use the original website folder, run each command separately and wait for the prompt to return after each one. Stop if a check fails.
+
+1. Run `node .\aero-backend\check.mjs`.
+2. Run `npx --yes wrangler@4 login --device`. Wait for **Successfully logged in**.
+3. Run `npx --yes wrangler@4 whoami`. Check that it shows your account.
+4. Run `node .\aero-backend\setup.mjs`. In the old installer, type **YES** in uppercase.
+
+[Cloudflare device login](https://developers.cloudflare.com/workers/wrangler/commands/general/#use-wrangler-login-without-a-local-callback-server) bypasses the local callback on port 8976. You can leave the firewall and browser security settings in place. No API token is needed for this login.
 
 The setup copies two Worker files to a temporary directory and runs Wrangler there. It then checks the allowed website origin, writes and deletes a disposable memory record and tests a real AI answer. This uses one AI request. Cloudflare quotas and possible charges apply. The initial limits are 8 AI requests per minute per IP per Cloudflare location, 100 AI requests and 500 backup writes per UTC day across the app. They are request limits, not a financial guarantee. Review [usage and pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
@@ -38,7 +50,7 @@ This checks the existing Worker without redeploying. If a new Workers subdomain 
 ## 2. Upload to GitHub Pages
 
 1. Open [Upload files to the website repository](https://github.com/Socialmania99/Socialmania99.github.io/upload/main).
-2. Drag the **17 loose files and the entire aero-backend folder** from your configured update into the repository root. Check that the folder has its five files. Upload the extracted contents, leaving the ZIP and its outer folder on your computer.
+2. For first installation, drag the **17 loose files and the entire aero-backend folder** from your configured website into the repository root. The table below identifies the exact files to select from the Full folder. If you already installed the AI update, upload the updated configuration and two repaired backend files only. Check that the folder has its five files. Upload the extracted contents, leaving the ZIP and its outer folder on your computer.
 3. Confirm that `aero-config.json` contains only the public Worker address. If you have already published custom lessons, keep your populated `aero-knowledge.json` instead of replacing it with the empty starter provided here.
 4. Use the commit message `Connect Aero AI, training and optional private memory` and commit to `main`. If your branch requires review, open and merge a pull request.
 5. Check [Pages deployment](https://github.com/Socialmania99/Socialmania99.github.io/actions). Then open [Socialmania99](https://www.socialmania99.com/), press **Ctrl + F5** and open **Ask Aero**.
@@ -51,7 +63,7 @@ This checks the existing Worker without redeploying. If a new Workers subdomain 
 | Add eight top-level files | `aero-config.json`, `aero-knowledge.json`, `aero-vault.js`, `aero-pdf.js`, `aero-pdf-LICENSE.txt`, `knowledge.js`, `training.js`, `read-sources.js` |
 | Add five backend files | `aero-backend/worker.mjs`, `wrangler.jsonc`, `setup.mjs`, `check.mjs` and `SETUP.md` inside the same folder |
 
-The complete ZIP is a separate 144-file website copy. Use it for a clean installation or offline preview. If you use that copy for a new deployment, run setup from its own root. Keep your configured endpoint and reviewed lessons on future updates.
+The complete ZIP is a 144-file website copy. Use it for a clean installation or offline preview. If you use that copy for a new deployment, run setup from its own root. Keep your configured endpoint and reviewed lessons on future updates.
 
 ## 3. Check the finished site
 
