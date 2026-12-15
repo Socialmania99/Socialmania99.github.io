@@ -1,14 +1,10 @@
-import {player} from './player.js?v=9';
-import {library} from './repertoire.js?v=9';
-import {stagePlayer} from './stage.js?v=9';
-import {setupSound} from './sound.js?v=9';
 import {prefs,reduced,controls,adjust} from './customize.js?v=6';
-import { setupAnswers } from './ask.js?v=9';
-import { guide } from './tour.js?v=7';
-import { poses, movement, articulate, jointPhase, periods, rest } from './gestures.js?v=6';
+import { setupAnswers } from './ask.js?v=6';
+import { guide } from './tour.js?v=6';
+import { reactions, poses, movement, melody, articulate, jointPhase, periods, rest } from './gestures.js?v=6';
 import { anchors, filmAxes } from './anchors.js?v=6';
 import { createDisplay } from './expressions.js';
-import { createAtmosphere } from './atmosphere.js?v=9';
+import { createAtmosphere } from './atmosphere.js?v=6';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const html = document.documentElement;
@@ -41,7 +37,34 @@ $('#theme').onclick=()=>{
   try{localStorage.setItem('sm-theme',light?'light':'dark')}catch{}
 };
 
-const soundtrack=setupSound(prefs);
+// An optional local soundscape. Audio starts only after the user opts in.
+let context,bus,voiceBus;
+const sound=$('#sound');
+sound.onclick=async()=>{
+  try{
+    if(!context)context=new AudioContext();
+    if(!bus){
+      bus=context.createGain();bus.gain.value=0;bus.connect(context.destination);
+      [82.407,123.471,164.814,246.942,329.628,369.994,493.88].forEach((hz,i)=>{
+        const tone=context.createOscillator(),amp=context.createGain();
+        const mod=context.createOscillator(),depth=context.createGain();
+        tone.frequency.value=hz;tone.detune.value=i%2?3:-3;
+        amp.gain.value=.09/(1+i*.7);depth.gain.value=amp.gain.value*.83;
+        mod.frequency.value=.024+i*.012;
+        mod.connect(depth).connect(amp.gain);tone.connect(amp).connect(bus);
+        mod.start();tone.start();
+      });
+    }
+    if(context.state==='suspended')await context.resume();
+    const enabled=sound.getAttribute('aria-pressed')!=='true';
+    bus.gain.setTargetAtTime(enabled?.52:0,context.currentTime,enabled?.5:.09);
+    sound.setAttribute('aria-pressed',enabled);$('#sound-label').textContent=enabled?'Ambient on':'Ambient off';
+    sound.title=enabled?'Mute ambient sound':'Play ambient sound';
+  }catch{sound.hidden=true;sound.style.display='none'}
+};
+document.addEventListener('visibilitychange',()=>{
+  if(context) (document.hidden?context.suspend():context.resume()).catch(()=>{});
+});
 const filters=$$('.filters button');
 filters.forEach(btn=>btn.onclick=()=>{
   filters.forEach(b=>b.setAttribute('aria-pressed',b===btn));
@@ -93,7 +116,7 @@ feedback.onsubmit=e=>{
   const repo={general:'Copyit',copyit:'Copyit',archiv:'archiv-ai',click:'Click-Automator-Pro'}[values.get('project')];
   const url=new URL('https://github.com/Socialmania99/'+repo+'/issues/new');
   url.searchParams.set('title','['+values.get('type')+'] '+message.slice(0,60).replace(/\s+/g,' '));
-  url.searchParams.set('body',message+'\n\n---\nFrom: '+(name||'anonymous')+'\nAbout: '+controls.project.selectedOptions[0].textContent+'\nSent from the Socialmania99 website');
+  url.searchParams.set('body',message+'\n\n---\nFrom: '+(name||'anonymous')+'\nAbout: '+controls.project.selectedOptions[0].textContent+'\nSent from the Social Mania website');
   const anchor=document.createElement('a');
   anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';
   anchor.textContent='Review your draft on GitHub';
@@ -148,12 +171,28 @@ const halo=$('.beacon'),rig=$('#rig'),poster=$('.poster'),aero=$('#aero'),contro
 let webgl,model,cam,stage,mode='orbit',targetYaw=0,drag=null,moved=false;
 let pointerX=0,pointerY=0,yaw=0,x=0,y=0,smileUntil=-1,lastInput=-1,frameSrc='assets/aero.webp';
 let heat=0,focus=0,smile=0,tilt=0,velocity=0,clock=0,before=0,small=false;
-const acts=player(soundtrack,prefs,adjust);
-const studio=stagePlayer(rig,atmosphere);
+function voiceLevel(){
+  if(voiceBus)voiceBus.gain.setTargetAtTime(prefs.voices?prefs['voice-volume']/100:0,context.currentTime,.012);
+}
+function playSound(id){
+  if(!prefs.voices||!prefs['voice-volume'])return;
+  try{
+    context??=new AudioContext();
+    if(!voiceBus){
+      voiceBus=context.createGain();voiceBus.gain.value=prefs['voice-volume']/100;
+      voiceBus.connect(context.destination);
+    }
+    if(context.state==='suspended')context.resume().catch(()=>{});
+    voiceLevel();return melody(id,context,voiceBus);
+  }catch{
+    $('#robot-audio').title='Audio is unavailable in this browser';
+  }
+}
+const acts=reactions(playSound,prefs,adjust);
 const draw=createDisplay($('#display'),atmosphere);
 const tour=guide({scene,rig,control,reduced,greet,refresh:requestSync});
 setupAnswers(tour,acts);
-controls(atmosphere,tour,acts,()=>{soundtrack.update();requestSync()});
+controls(atmosphere,tour,acts,()=>{voiceLevel();requestSync()});
 const frames=new Map([[frameSrc,poster]]);
 let visiblePoster=poster;
 function warm(path){
@@ -176,7 +215,7 @@ async function init3D(){
   try{
     const gl=aero.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
     if(!gl)return;
-    const [T,A]=await Promise.all([import('./vendor/three.module.js'),import('./aero.js?v=9')]);
+    const [T,A]=await Promise.all([import('./vendor/three.module.js'),import('./aero.js')]);
     webgl=new T.WebGLRenderer({canvas:aero,context:gl,alpha:true,antialias:true});
     let failed=false;
     webgl.debug.onShaderError=()=>{failed=true};
@@ -287,7 +326,7 @@ function animate(now){
   const dt=Math.min((now-before)/1000,.075);before=now;
   const travel=tour.tick(dt,still);
   if(tour.leaving||drag||document.querySelector('dialog[open]')||!$('#color-panel').hidden)autoAt=now+7200;
-  else if(prefs.demo&&!still&&now>autoAt&&!document.hidden){acts.play(autoIndex++%library.length,true);autoAt=now+8000}
+  else if(prefs.demo&&!still&&now>autoAt&&!document.hidden){acts.play(autoIndex++%14,true);autoAt=now+8000}
   if(travel.hidden)return;
   const ease=1-Math.exp(-dt*8);
   if(!drag){
@@ -295,7 +334,7 @@ function animate(now){
     targetYaw+=velocity*dt*60;tilt*=1-ease;
     if(!still && (now-lastInput)>3300 && targetYaw!==0)returnHome();
   }
-  yaw+=(targetYaw-yaw)*(drag?.48:ease);const follow=prefs.parallax||acts.current?.id==="cursor";x+=((still||!follow?0:pointerX)-x)*ease;y+=((still||!follow?0:pointerY)-y)*ease;
+  yaw+=(targetYaw-yaw)*(drag?.48:ease);x+=((still||!prefs.parallax?0:pointerX)-x)*ease;y+=((still||!prefs.parallax?0:pointerY)-y)*ease;
   heat+=((mode==='pulse'?1:0)-heat)*ease;focus+=((mode==='focus'?1:0)-focus)*ease;
   smile+=((now<smileUntil?1:0)-smile)*ease;
   const rate=prefs.pace/100;
@@ -311,32 +350,25 @@ function animate(now){
   const act=acts.current,id=act?.id||'';
   if(act!==lastAct)elapsedAct=0;
   if(act&&!still)elapsedAct+=dt*rate;
-  const audioTime=soundtrack.position();if(audioTime!=null)elapsedAct=audioTime;const phase=act?(still?.65:elapsedAct):0;
+  const phase=act?(still?.65:elapsedAct):0;
   if(lastAct!==act){
-    if(act?.automatic){autoAt=now+8000;autoIndex=(act.idx+1)%library.length}
+    if(act?.automatic){autoAt=now+8000;autoIndex=(Object.keys(poses).indexOf(id)+1)%14}
     if(act&&!still)rig.animate([{opacity:.83},{opacity:1}],{duration:165});
     lastAct=act;
   }
-  if(act?.group>0 && studio.draw(act,phase,x,y,model,webgl,stage,cam)){
-    if(shown){draw('',0);shown=''}
-    halo.style.opacity='0';
-  }else{
-  studio.cleanup(model);
   let ready=true;
   if(webgl){
     model.lights(atmosphere.a,atmosphere.b);
-    if(id&&!act?.group)model.gesture(still?poses[id]:articulate(id,phase),jointPhase(id,phase),still?0:1);
+    if(id)model.gesture(still?poses[id]:articulate(id,phase),jointPhase(id,phase),still?0:1);
     else {
       const r=rest(t),gain=still||drag?0:home*(1-focus*.73);
       model.pose(-.41+turn+gain*(r[0]+.4),pitch+gain*(r[1]+.055),roll+gain*(r[2]-.13),t,Math.max(smile,r[4]*gain),blink,heat*home,x*.072*home,y*-.06*home);
     }
     webgl.render(stage,cam);
-  }else if(act?.group>0){
-    ready=false;
   }else if(still||drag||Math.abs(yaw)>.07||!useClip(id,id?phase:t)){
     ready=fallback(turn-orbitYaw*home,id);
   }
-  if(!act?.group&&ready&&(id||shown)){
+  if(ready&&(id||shown)){
     draw(id,phase,webgl?model.screen(cam):(axes||anchors[id]));shown=id;
   }
   const [offsetX,offsetY,bank]=id&&!still?movement(id,phase):[0,0,0];
@@ -344,7 +376,6 @@ function animate(now){
   const pulse=!still&&id?(id==='love'?.047:id==='sleep'?.024:.013)*Math.sin(phase*(id==='sleep'?2:id==='music'?6.7:4)):0;
   const scale=id?.904+pulse:.97+home*(focus*.081+heat*.038)+smile*.033+travel.docking*.04;
   rig.style.transform='translate3d('+(-x*2.7*home+offsetX+(still?0:Math.sin(1.39*t)*2.65*home*prefs.drift/100))+'%,'+(bob*(id?.62:1)-y*1.8*home+offsetY)+'%,0) rotate('+roll2+'deg) scale('+scale+')';
-  }
   if(progress<1){
     field.style.transform='translate3d('+(x*1.8)+'%,calc('+(y*1.4)+'% + '+(k*height*.28)+'px),0) rotate('+(-k*22)+'deg)';
     field.style.opacity=(1-.85*focus)*home;
@@ -354,7 +385,6 @@ function animate(now){
       el.style.transform='translate3d('+((Math.cos(angle)*14*delta)+x*depth*24)+'%,'+((Math.sin(angle)*23*delta)+y*depth*22+k*depth*230)+'%,0) rotate('+(Math.sin(angle)*10*delta+k*depth*80)+'deg)';
     });
   }
-  if(act?.group>0)return;
   const light=webgl?model.beacon(cam):null;
   const lx=light?(light.x+1)*50:61.5,ly=light?(1-light.y)*50:6.3;
   halo.style.transform='translate3d('+((lx-8.5)*100/17)+'%,'+((ly-8.5)*100/17)+'%,0)';

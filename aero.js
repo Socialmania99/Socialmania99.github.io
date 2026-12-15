@@ -161,9 +161,9 @@ export function createAero(){
     visor.push([.64+.415*Math.sin(a),1.043*rad,.72*rad])
   }
   shell(head,visor,5,.805,112);
-  const arms=[],ears=[];
+  const arms=[];
   for(const s of [-1,1]){
-    const ear=group(head,s*1.224,-.024,-.014);ear.rotation.y=s*Math.PI/2;ears.push(ear);
+    const ear=group(head,s*1.224,-.024,-.014);ear.rotation.y=s*Math.PI/2;
     disk(ear,1,.458,.021,.192,.04);
     disk(ear,2,.433,.122,.055);
     disk(ear,1,.42,.159,.065);
@@ -262,7 +262,7 @@ export function createAero(){
     const [cx,cy]=project(0,0),[rx,ry]=project(1,0),[bx,by]=project(0,-1);
     return [rx-cx,ry-cy,bx-cx,by-cy,cx,cy];
   }
-  pose();return {root,pose,beacon,lights,gesture,screen,joints:{head,body,arms,ears,mast,tip}};
+  pose();return {root,pose,beacon,lights,gesture,screen};
 }
 export function camera(){
   const camera=new T.PerspectiveCamera(25,1,.1,30);camera.position.z=9.79;camera.updateMatrixWorld();return camera;

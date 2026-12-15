@@ -1,5 +1,5 @@
 import {prefs} from './customize.js?v=6';
-import { grainField } from './grain.js?v=8';
+import { grainField } from './grain.js?v=6';
 // Colour stops are shared by the field, UI, and the robot's two light sources.
 const palettes = {
   Prism:  ['#61e6ff','#85a4ff','#ff8bc4','#bfeaff'],
@@ -121,8 +121,7 @@ export function createAtmosphere(reduced){
     cycle.setAttribute('aria-checked',settings.cycle);
     texture.setAttribute('aria-checked',settings.texture);
     root.classList.toggle('stationary',!settings.texture);
-    if(!prefs.scatter||!prefs.grain)grains.reset();
-    $('#try-grain').disabled=!prefs.scatter||!prefs.grain;
+    if(!prefs.scatter)grains.reset();
     needsPaint=true;
   }
   apply();

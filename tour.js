@@ -1,9 +1,9 @@
 // Each stop has a first visit, a reverse direction tip, and a detail.
 import {prefs} from './customize.js?v=6';
 const stops=[
-  ['#about','About us',
-    'I’m Aero. I’ll show you how our tools capture text, save AI chats, and automate clicks.',
-    'We build tools for Chrome, Windows, and Android. Scroll down to find one for your workflow.',
+  ['#about','About',
+    'I’m Aero! Social Mania builds apps on weekends with a little help from AI.',
+    'Coding began as a way to play with AI after work. Now it’s a weekend hobby.',
     'Drag me to pin a spot. Select a side in Customize → Guide to follow the page again.'],
   ['#copyit','Copyit',
     'Ever lose something you copied? Copyit keeps text, links and media on your device.',
@@ -15,14 +15,14 @@ const stops=[
     'Before exporting, Archiv AI can redact emails, phone numbers and secret keys.'],
   ['#click-automator-pro','Automation',
     'Doing the same clicks again? This Python tool records mouse and keyboard actions for replay.',
-    'Click Automator Pro lets you change the speed of a recorded sequence.',
+    'Click-Automator-Pro lets you change the speed of a recorded sequence.',
     'View repository opens the project on GitHub, where you can explore the Python code.'],
-  ['#skills','Technology',
-    'Here’s our technology stack. Try Languages or Tools & platforms to narrow the list.',
+  ['#skills','Skills',
+    'These are the tools behind the builds. Try Languages or Tools & platforms to narrow the list.',
     'JavaScript powers the extensions. Python handles the click automation.',
-    'Want the full toolkit again? Choose All to bring back all 22 technologies.'],
+    'Want the full toolkit again? Choose All to bring back all 22 skills.'],
   ['.support','Support',
-    'You can help us improve these tools by sharing feedback, starring a project, or buying us a coffee.',
+    'All the projects are free. A coffee is an optional way to support the next weekend build.',
     'Sharing an idea helps too. You’ll find the feedback form just below.',
     'You can explore the code for all three tools on GitHub.'],
   ['#contact','Contact',
@@ -118,7 +118,7 @@ export function guide({scene,rig,control,reduced,greet,refresh}){
     context(4,{
       languages:'Just the 10 languages now. The extensions here are built in JavaScript.',
       tools:'Here are the 12 tools and platforms, from editors to databases.',
-      all:'All 22 technologies are back. Pick a filter to see a smaller group.'
+      all:'All 22 skills are back. Pick a filter to see a smaller group.'
     }[b.dataset.filter]);
   }));
   document.querySelectorAll('.info details').forEach((d,i)=>d.addEventListener('toggle',()=>{
@@ -127,7 +127,7 @@ export function guide({scene,rig,control,reduced,greet,refresh}){
   }));
   $('#feedback').addEventListener('change',e=>{
     if(e.target.name==='type'&&e.target.value==='Bug report')context(6,'For a bug report, include what you tried and what happened. Leave out personal data.');
-    if(e.target.name==='project')context(6,'Your draft will open in the '+({general:'Copyit',copyit:'Copyit',archiv:'Archiv AI',click:'Click Automator Pro'})[e.target.value]+' repository on GitHub.');
+    if(e.target.name==='project')context(6,'Your draft will open in the '+({general:'Copyit',copyit:'Copyit',archiv:'Archiv AI',click:'Click-Automator-Pro'})[e.target.value]+' repository on GitHub.');
   });
   document.addEventListener('focusin',refresh);document.addEventListener('focusout',refresh);
   const observer=new MutationObserver(refresh);
