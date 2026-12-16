@@ -1,0 +1,16 @@
+{
+  "aero-backend/worker.mjs": "53fc6b1be4cff08812a3308843fe79a6c247894a666ecf9ffb0d73abb3dcc897",
+  "aero-backend/wrangler.jsonc": "d7dac36bcc021ba4a1562485f82e97adca21d6dd8e81344b3539e2d009f0d990",
+  "aero-chat.css": "ce71be6a35199ae2b58da93dfa86df4d80e6d5c70d79f194a6f255d5eec5bb0a",
+  "aero-studio.css": "c8c57f62046129ef737f465ec39b8abd2136ef017aef0a93a3d86d705dea1b54",
+  "aero-studio.js": "f8a04f69c77400f850ec5f53eddb1f78a6c39c1e38e6f9965a01a038f6606509",
+  "ask.js": "c4f460be0963b66a7a532737702c903254cb7429b1526268e88af2eb91339b24",
+  "index.html": "3afecf78514df0363a31797b4ff1f8186111a50dba402673c2b761b37a46be5f",
+  "inference.js": "147b2871a8387f4d493cb06b32a3680e6b0d1032789b05c9e2033184ef7fe51b",
+  "knowledge.js": "7d5eaf39d9dcfcdd30ef8b5edf55c28359f7edfea6fbcd227852ef864bbfc375",
+  "local-preview.js": "033cfc23b523a87d952605da7a0e4c6e81945e78bbbaefa75c246750a5bf7613",
+  "memory.js": "384fa576793dfce34dfbaeac6e1cce9e281d7f154099b254fa6556b4e52002d7",
+  "owner.html": "4722da70f5765279dbd507d7b3e85dd8bcd0579921318c2c77845ff47a356b9a",
+  "site.js": "b5e616b545ca1ea67b663ddbfdafe3a1eba590aaa4bbaf0a67fe2e9ea61ae486",
+  "training.js": "b2f8d954372bd2f515d9257620d4ff7d318b0a5c3c3313c5824e246e55c1baee"
+}

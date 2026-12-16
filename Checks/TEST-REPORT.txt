@@ -1,0 +1,36 @@
+Aero Studio  /  Local release checks  /  16 December 2026
+
+Baseline: Socialmania99/Socialmania99.github.io, branch main
+Compared GitHub blob hashes of the existing files replaced by this package,
+the public library, configuration file and source reader before packaging.
+The upload excludes the public library, credentials and the endpoint file.
+
+PASS   13/13 website questions returned the expected text and source in Studio.
+PASS   Browser add, edit, delete, reload, multi-lesson source and topic filters.
+PASS   Version restore, private draft download and approved website export.
+PASS   Unchanged existing sources retained in the simulated GitHub commit.
+PASS   Wrong owner key and stale library stopped before a second write.
+PASS   The owner key was absent from local storage and IndexedDB after publishing.
+PASS   Original and upgraded Workers both passed the publication scenario.
+PASS   Width checks on eight dashboard screens at seven widths (320–1440 px).
+PASS   375 px mobile navigation, editing a lesson and reviewing it.
+PASS   Nine file families imported. Scanned PDF without text reported separately.
+PASS   Duplicate import, conflicting answers, secret-pattern checks and resolution.
+PASS   Helpful did not submit feedback. Sharing required deliberate consent.
+PASS   Inbox authorization, dismissal, expiry and draft conversion.
+PASS   Cloud instruction tests for seven languages, invalid input fallback,
+       Devanagari retrieval, option restore, memory off, forget and clear.
+PASS   All 14 original reaction controls selected their expected routine IDs.
+       The Classic link and opening chat after a reaction were checked.
+PASS   Standalone preview loaded offline, retrieved a cited answer, imported
+       a PDF, reopened a draft and made no network requests.
+PASS   Wrangler 4.173.1 deploy --dry-run. AI, VAULTS and both rate limits present.
+
+Tests used Chromium, the current public knowledge file, local Worker code in
+Miniflare/workerd and isolated storage. GitHub reads and writes for publishing
+were simulated. Model output was simulated to inspect the requested options.
+No real publication, inbox entry, model billing or deployment was performed.
+The response quality of each language, sound playback on your device, and live
+service access should be confirmed after installation. The checker tests
+public configuration and static file integrity only.
+

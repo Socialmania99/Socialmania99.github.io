@@ -1,0 +1,15 @@
+The UPLOAD folder is ready to install. This folder is optional source code.
+
+From the extracted package root, the dashboard can be rebuilt with
+
+npx --yes esbuild@0.25.10 Developer/app.js --bundle --format=iife --target=es2022 --charset=utf8 --legal-comments=inline --outfile=UPLOAD/aero-studio.js
+
+The public chat and Cloudflare Worker already ship as readable source. The
+local-preview.js bundle is only used by a complete copy of the website opened
+from disk. Rebuild it in the complete repository after modifying chat modules
+
+npx --yes esbuild@0.25.10 site.js --bundle --format=iife --target=es2022 --minify --legal-comments=inline --define:import.meta.url=document.baseURI --outfile=local-preview.js
+
+The integrity manifest describes the distributed release. Regenerating assets
+or editing paths can change their hashes. Keep your own versioned copy if
+you modify the source.
