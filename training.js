@@ -1,5 +1,5 @@
 import {readFile,formats,normalizeSource as normalize} from './read-sources.js?v=1';
-import {libraryModel} from './knowledge.js?v=2';
+import {libraryModel} from './knowledge.js?v=studio3';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cl,text)=>{const node=document.createElement(tag);if(cl)node.className=cl;if(text!==undefined)node.textContent=text;return node};

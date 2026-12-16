@@ -2,7 +2,7 @@
 // becomes the answer for similar questions, scoped to the current project.
 // Only message records are stored. All derived data is rebuilt on load.
 const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
-export const key=s=>clean(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}+#]+/gu,' ').trim();
+export const key=s=>clean(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}+#]+/gu,' ').trim();
 const stop=new Set('a an is are for me to tell i you can could how do does what when about your my the please of it would and have some'.split(' '));
 function tokens(s){
   return [...new Set(key(s).split(' ').filter(w=>w&&!stop.has(w)).map(w=>w.replace(/^shortcuts?$/,'hotkey').replace(/^colou?r$/,'color').replace(/^favourites?$/,'favorite').replace(/^thank(s)?$/,'thanks')))];
@@ -15,7 +15,7 @@ function score(a,b){
 function factsFor(s){
   const facts=[];
   const add=(k,v)=>{if(v&&v.length<230)facts.push([k,clean(v).replace(/[.!;]+$/,'')])};
-  const name=s.match(/\b(?:my name is|call me|my name['’]s|i go by)\s+([\p{L}\d._'-]+(?: [\p{L}._'-]+){0,2})/iu);
+  const name=s.match(/\b(?:my name is|call me|my name['’]s|i go by)\s+([\p{L}\p{M}\d._'-]+(?: [\p{L}\p{M}._'-]+){0,2})/iu);
   if(name&&!/don['’]?t call me|do not call me|what (?:do|did|should|would|can) you call me|what my name is/i.test(s))add('Name',name[1].split(/ (?:and|but|i|from|please)\b/i)[0]);
   for(const m of s.matchAll(/\bmy (favou?rite [\w -]{1,32}|city|job|project|hobby|goal|language|nickname|role|birthday|pet|dog|cat|company) is ([^,;.!?\n]{1,140})/gi)){
     add(key(m[1]).replace('favourite','favorite').replace('colour','color'),m[2].split(/ and (?:my |i )/i)[0]);

@@ -1,4 +1,4 @@
-import {key} from './memory.js?v=11';
+import {key} from './memory.js?v=studio3';
 import {normalizeSource,decodePack} from './read-sources.js?v=1';
 
 const skip=new Set(('whats s question answer reply info information does listed stated could u us get learn file provide result where whose do why a an and are as at be by can could did do does for from had has have here how i in into is it me of on or our please that the their there these they this to was we were what when where which who why will with would you your about tell give show find much many per according using based know say says said did file files research paper document report source sources notes text data uploaded upload explain summary summarize summarise key main results findings').split(' '));

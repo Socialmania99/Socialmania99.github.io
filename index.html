@@ -28,8 +28,9 @@
       const local=document.createElement('script');
       local.src='./local-preview.js';
       document.body.append(local);
-    }else await import('./site.js?v=12');
+    }else await import('./site.js?v=studio3');
   </script>
+  <link rel="stylesheet" href="./aero-chat.css">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -193,6 +194,7 @@
         <details class="kb-manage"><summary>Back up or share knowledge</summary>
           <p>Private backups include your saved source text, even paused items. To restore a backup, add its JSON file above. Matching titles and questions are replaced.</p>
           <div class="kb-actions"><button type="button" class="kb-action" id="kb-backup">Back up sources</button><button type="button" class="kb-action" id="kb-share">Website export</button></div>
+          <a href="./owner.html" class="kb-action" target="_blank" rel="noopener" style="display:inline-flex;margin-top:8px;text-decoration:none">Owner dashboard ↗</a>
         </details>
       </div>
       <div id="kb-detail" hidden></div>

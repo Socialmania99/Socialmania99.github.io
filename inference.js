@@ -78,10 +78,10 @@ export function inference(onState){
    return await response.json();
   }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
  }
- async function generate({question,previous,context,reference,evidence,privateSource},show,signal){
+ async function generate({question,preferences,previous,context,reference,evidence,privateSource},show,signal){
   const mode=status();
   if(mode==='cloud'&&(!privateSource||shared)){
-   const data=await post('chat',{question,previous:evidence?[]:previous,reference,evidence},{signal});
+   const data=await post('chat',{question,language:preferences?.language,tone:preferences?.tone,previous:evidence?[]:previous,reference,evidence},{signal});
    if(!data.answer?.trim())throw Error('Empty response');
    return {text:data.answer,mode,method:'GPT-OSS 120B',example:data.example};
   }

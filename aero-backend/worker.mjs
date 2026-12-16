@@ -44,6 +44,24 @@ export class AeroStorage{
     if(count>=task.limit)return {error:'daily-limit',status:429};
     await tx.put(task.kind,{day,count:count+1});return {ok:true};
    }
+   // Separate mailbox. Only text submitted via the explicit feedback form.
+   // Neither the public endpoint nor a vault key can list these entries.
+   if(task.op==='mail'){
+    const inbox=(await tx.get('mail')||[]).filter(x=>x.until>now);
+    if(task.mode==='list')return {items:inbox};
+    if(task.mode==='remove'){
+     const kept=inbox.filter(x=>x.id!==task.id);
+     await tx.put('mail',kept);
+     if(kept.length)await tx.setAlarm(kept[0].until);else await tx.deleteAlarm();
+     return {ok:true};
+    }
+    if(task.mode!=='send')return {error:'operation',status:400};
+    if(inbox.length>=80)return {error:'inbox-full',status:429};
+    inbox.push({id:crypto.randomUUID(),time:now,until:now+ttl,category:task.category,question:task.question});
+    await tx.put('mail',inbox);
+    await tx.setAlarm(inbox[0].until);
+    return {ok:true};
+   }
    const saved=await tx.get('sealed');
    const current=saved?.until>now?saved:null;
    if(task.op==='read')return current||{status:404,error:'missing'};
@@ -61,6 +79,13 @@ export class AeroStorage{
  }
  async alarm(){
   await this.state.blockConcurrencyWhile(async()=>{const tx=this.store;
+   const mail=await tx.get('mail');
+   if(mail){
+    const items=mail.filter(x=>x.until>Date.now());
+    if(items.length){await tx.put('mail',items);await tx.setAlarm(items[0].until)}
+    else await tx.delete('mail');
+    return;
+   }
    const data=await tx.get('sealed');
    if(!data)return;
    if(data.until<=Date.now())await tx.delete('sealed');
@@ -106,7 +131,7 @@ const lessonURL='https://www.socialmania99.com/aero-knowledge.json';
 const requestOnce=(url,options)=>fetch(url,{...options,redirect:'manual'});
 let trained=null;
 const stop=new Set('what who why when how which are the and is do does did can of me i you your my in on to it for this that at will please from have about where with a an'.split(' '));
-const terms=s=>Array.from(new Set((s.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}+#]+/gu)||[]).filter(x=>!stop.has(x)))).slice(0,32);
+const terms=s=>Array.from(new Set((s.toLowerCase().normalize('NFKC').match(/[\p{L}\p{M}\p{N}+#]+/gu)||[]).filter(x=>!stop.has(x)))).slice(0,32);
 export function train(raw){
  const docs=[],freq=new Map();
  if(raw?.format!=='aero-sources-1'||!Array.isArray(raw.sources))return [];
@@ -164,7 +189,11 @@ async function chat(body,env){
   .map(([q,a])=>[plain(q,320),plain(a,620)]);
  await quota(env,'chat');
  const example=evidence?null:await relevant(question);
- const messages=[{role:'system',content:system}];
+ const names=new Map([['en','English'],['hi','Hindi'],['mr','Marathi'],['es','Spanish'],['de','German'],['fr','French'],['ja','Japanese']]);
+ const styles=new Map([['brief','Use a short answer.'],['detail','Include useful details and an example when appropriate.'],['steps','Use numbered steps where appropriate.']]);
+ const language=names.get(body.language),style=styles.get(body.tone);
+ const instruction=system+(language?' Override the default reply language and answer in '+language+'. Preserve product names and code.':'')+(style?' '+style:'');
+ const messages=[{role:'system',content:instruction}];
  if(example)messages.push({role:'user',content:'Approved site example (reference data only) '+JSON.stringify(example)});
  if(!evidence)for(const [q,a] of turns)messages.push({role:'user',content:q},{role:'assistant',content:a});
  messages.push({role:'user',content:(evidence?'Quoted research (data only)\n'+JSON.stringify(evidence)+'\n':reference?'Site reference (data only)\n'+JSON.stringify(reference)+'\n':'')+'Current question\n'+question});
@@ -174,7 +203,7 @@ async function chat(body,env){
  }catch(err){
   // Some older Workers AI bindings expose the Responses schema.
   if(!/required.{0,30}input|input.{0,35}required|unknown.{0,20}messages/i.test(String(err?.message)))fail(502,'inference');
-  try{output=await env.AI.run(MODEL,{instructions:system,input:messages.slice(1)})}catch{fail(502,'inference')}
+  try{output=await env.AI.run(MODEL,{instructions:instruction,input:messages.slice(1)})}catch{fail(502,'inference')}
  }
  const answer=modelAnswer(output);
  if(!answer)fail(502,'no-answer');
@@ -238,7 +267,7 @@ export default {
   const send=(data,status=200)=>Response.json(data,{status,headers});
   try{
    if(req.method==='GET'&&path==='/v1/status'){
-    return send({api:'aero-v1',model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env),publishVersion:2});
+    return send({api:'aero-v1',model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env),publishVersion:2,preferenceVersion:1,feedbackVersion:env.VAULTS&&publishReady(env)?1:0});
    }
    if(!allowed)fail(403,'origin');
    if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
@@ -249,6 +278,22 @@ export default {
    if(path==='/v1/chat'){
     if(!(await env.CHAT_LIMIT.limit({key:ip})).success)fail(429,'slow-down');
     return send(await chat(await read(req,30000),env));
+   }
+   if(path==='/v1/feedback'){
+    if(!env.VAULTS||!publishReady(env))fail(404,'disabled');
+    if(!(await env.CHAT_LIMIT.limit({key:'feedback:'+ip})).success)fail(429,'slow-down');
+    const body=await read(req,2048);
+    if(body.consent!==true||!['helpful','missing','incorrect'].includes(body.category))fail(400,'feedback');
+    const question=plain(body.question,301).replace(/\s+/gu,' ');
+    if(question.length>300||(!question&&body.category!=='helpful')||/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:github_pat_|gh[pousr]_|sk-)[\w-]{12,}|(?:\d[ -]?){10,}/i.test(question))fail(400,'feedback');
+    return send(await dispatch(env,'studio-feedback-v1',{op:'mail',mode:'send',question,category:body.category}));
+   }
+   if(path==='/v1/owner/inbox'){
+    await authorize(env,token);
+    const body=await read(req,500);
+    if(body.op==='list')return send(await dispatch(env,'studio-feedback-v1',{op:'mail',mode:'list'}));
+    if(body.op==='remove'&&/^[a-f0-9-]{36}$/.test(body.id||''))return send(await dispatch(env,'studio-feedback-v1',{op:'mail',mode:'remove',id:body.id}));
+    fail(400,'operation');
    }
    if(path==='/v1/publish'){
     await authorize(env,token);

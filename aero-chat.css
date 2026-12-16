@@ -1,0 +1,11 @@
+#thread .feedback-line{flex-wrap:wrap;row-gap:3px}
+#thread .aero-response{display:block;margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.aero-response select,.aero-response textarea{display:block;box-sizing:border-box;width:100%;padding:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.aero-response label{display:block;line-height:1.55;font-size:13px;margin:10px 0}
+.aero-response input{vertical-align:middle}
+.aero-response .pill{margin:3px 7px 3px 0;font-size:13px}
+.aero-response button:disabled{opacity:.55;cursor:default}
+#reply-preferences label{display:block;font-size:13px;color:var(--muted);margin:10px 0}
+#reply-preferences select{display:block;width:100%;padding:10px 9px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:6px}
+#known .fact-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#known .fact-line p{min-width:0}

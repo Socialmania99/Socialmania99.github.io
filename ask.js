@@ -1,8 +1,8 @@
 import {backupUI} from './aero-vault.js?v=1';
-import {training} from './training.js?v=3';
+import {training} from './training.js?v=studio3';
 import {library} from './repertoire.js?v=10';
-import { Notebook, database, key } from './memory.js?v=11';
-import { inference } from './inference.js?v=13';
+import { Notebook, database, key } from './memory.js?v=studio3';
+import { inference } from './inference.js?v=studio3';
 import { tricks } from './gestures.js?v=6';
 
 const $=s=>document.querySelector(s);
@@ -139,6 +139,44 @@ export function setupAnswers(tour,acts){
     const b=create('button',cls,label);b.type='button';b.onclick=fn;return b;
   }
   const scrollEnd=()=>{thread.scrollTop=thread.scrollHeight};
+  const preferences=create('details','vault');preferences.id='reply-preferences';
+  preferences.innerHTML='<summary>Reply preferences</summary>';
+  const language=create('select'),tone=create('select');
+  function choose(label,el,values){
+   const wrap=create('label','',label);el.setAttribute('aria-label',label);
+   for(const [key,name] of Object.entries(values))el.add(new Option(name,key));
+   wrap.append(el);preferences.append(wrap);
+  }
+  choose('Cloud reply language',language,{auto:'Match my question',en:'English',hi:'हिन्दी · Hindi',mr:'मराठी · Marathi',es:'Español',fr:'Français',de:'Deutsch',ja:'日本語'});
+  choose('Cloud reply style',tone,{auto:'Follow chat preferences',brief:'Brief',steps:'Step by step',detail:'Detailed'});
+  preferences.append(create('p','','Applies to generated cloud replies. Saved answers keep their original wording. Only the selected options accompany cloud questions. Memory off keeps changes in this tab.'));
+  $('#vault-box').before(preferences);
+  const prefsKey='aero-reply-options-v1';
+  function loadOptions(){
+   let values;
+   try{if(saving&&working)values=JSON.parse(localStorage.getItem(prefsKey))}catch{}
+   language.value=values?.language||'auto';tone.value=values?.tone||'auto';
+   if(language.selectedIndex<0)language.selectedIndex=0;
+   if(tone.selectedIndex<0)tone.selectedIndex=0;
+  }
+  language.onchange=tone.onchange=()=>{
+   if(saving&&working)try{localStorage.setItem(prefsKey,JSON.stringify({language:language.value,tone:tone.value}))}catch{}
+  };
+  function cloudOptions(){
+   if(brain?.service?.preferenceVersion!==1)return {};
+   return {language:language.value,tone:tone.value!=='auto'?tone.value:
+    ({Concise:'brief',Detailed:'detail'})[book.facts.get('Reply style')]||'auto'};
+  }
+  loadOptions();preferences.hidden=true;
+  const avatar=modal.querySelector('.aero-avatar');
+  let motion;
+  function react(mood){
+   if(!modal.open||matchMedia('(prefers-reduced-motion: reduce)').matches||!avatar?.animate)return;
+   const pose={think:['rotate(-12deg)','rotate(6deg)'],happy:['translateY(-5px) rotate(8deg)','scale(1.12)'],search:['translateX(-3px) rotate(-7deg)','translateX(3px) rotate(7deg)'],oops:['translateX(-3px)','translateX(3px)'],nod:['translateY(3px)','translateY(-2px)']}[mood];
+   motion?.cancel();avatar.dataset.mood=mood;
+   motion=avatar.animate([{},...pose.map(transform=>({transform})),{}],{duration:mood==='think'?1350:650,iterations:mood==='think'?Infinity:1,easing:'ease-in-out'});
+  }
+
   function state({mode,line,action,method,shared}){
     $('#brain-state').textContent=method;
     $('#model-note').textContent=line;
@@ -147,6 +185,7 @@ export function setupAnswers(tour,acts){
     $('#passage-control').hidden=!cloud;$('#share-passage').checked=shared;
     $('#cloud-notice').hidden=!cloud;
     $('#cloud-notice').textContent=shared?'Cloud AI can use matching excerpts in this tab.':'General questions and recent cloud replies go to Cloudflare AI.';
+    preferences.hidden=mode!=='cloud'||brain?.service?.preferenceVersion!==1;
     vault?.draw();
   }
   function stats(){
@@ -159,7 +198,17 @@ export function setupAnswers(tour,acts){
     const known=$('#known');known.replaceChildren();
     if(book.facts.size){
       known.append(create('h4','','What I remember'));
-      for(const [k,v] of book.facts)known.append(create('p','',k.split(' · ')[0]+' — '+v));
+      for(const [k,v] of book.facts){
+        const line=create('div','fact-line'),title=k.split(' · ')[0];
+        const forget=btn('Forget',()=>{
+          if(busy||kb.waiting||vault?.busy)return;
+          if(!confirm('Remove this fact from active memory? The original chat remains in history.'))return;
+          const event={id:String(Date.now()).padStart(15,'0')+'-'+String(seq++).padStart(5,'0')+'-forget',time:new Date().toISOString(),kind:'Memory',project:-1,q:'Forget a saved fact',forget:[k],text:'I removed that fact from active memory. The original chat is still in your history.',links:[]};
+          book.add(event);persist(event);stats();showHistory();
+        },'pill');
+        forget.setAttribute('aria-label','Forget '+title);
+        line.append(create('p','',title+' — '+v),forget);known.append(line);
+      }
     }
     if(num){
       known.append(create('h4','','Replies you taught me'));
@@ -203,7 +252,7 @@ export function setupAnswers(tour,acts){
   function feedback(row,card){
     const line=create('div','feedback-line');
     function vote(k){
-      row.vote=row.vote===k?0:k;
+      row.vote=row.vote===k?0:k;react(k===1?"happy":"nod");
       persist(row);book.rebuild(book.history);paint();
     }
     const yes=btn('Helpful',()=>vote(1)),no=btn('Skip this answer',()=>vote(-1));
@@ -230,6 +279,43 @@ export function setupAnswers(tour,acts){
       no.setAttribute('aria-pressed',row.vote===-1);
     }
     paint();line.append(yes,no,teach);card.append(line);
+    // Local votes and corrections stay local. Sharing starts with a blank
+    // field and never sends the conversation, source or assistant response.
+    const share=btn('Send feedback',()=>{
+      if(card.querySelector('.aero-response'))return;
+      const form=create('form','aero-response'),pick=create('select'),field=create('textarea');
+      pick.setAttribute('aria-label','Feedback type');
+      for(const [v,t] of [['missing','Missing answer'],['incorrect','Incorrect answer'],['helpful','Helpful answer']])pick.add(new Option(t,v));
+      if(row.vote===1)pick.value='helpful';
+      field.placeholder='Write a general question for the owner. Leave out personal details.';field.maxLength=300;field.rows=3;
+      field.setAttribute('aria-label','Question for the owner');
+      const notice=create('small','learned','Only the category and the text below go to the owner via Cloudflare for up to 30 days. The owner may publish the question as a website lesson. Your chat is excluded.');
+      const label=create('label'),check=create('input');check.type='checkbox';check.required=true;
+      label.append(check,' I agree to share this feedback for public use.');
+      const submit=btn('Send to owner',null,'pill'),cancel=btn('Cancel',()=>form.remove(),'pill');
+      submit.type='submit';
+      const update=()=>{field.required=pick.value!=='helpful';submit.disabled=!check.checked||field.required&&!field.value.trim()};
+      pick.onchange=field.oninput=()=>{check.checked=false;update()};check.onchange=update;
+      const report=create('small','learned');report.setAttribute('role','status');
+      form.append(notice,pick,field,label,submit,cancel,report);card.append(form);
+      update();pick.focus();form.scrollIntoView({block:'nearest'});
+      form.onsubmit=async e=>{
+       e.preventDefault();if(submit.disabled||!check.checked)return;
+       if(ownerState()!=='ready'){report.textContent='Reconnect the online service before sending.';return}
+       for(const f of form.elements)f.disabled=true;
+       try{
+        const result=await brain.post('feedback',{category:pick.value,question:field.value.trim(),consent:true},{timeout:12000});
+        if(result.ok!==true)throw Error();
+        form.remove();share.disabled=true;share.textContent='Feedback sent';
+       }catch(e){
+        report.textContent=e.status===400?'Remove email addresses, long numbers and secrets.':e.status===429?'The feedback inbox is busy. Please try later.':'Delivery was not confirmed. Please try later.';
+        for(const f of form.elements)f.disabled=false;
+        check.checked=false;update();
+       }
+      };
+    });
+    brain.checked.then(()=>{if(ownerState()==='ready'&&brain.service?.feedbackVersion===1)line.append(share)});
+
     if(row.correction)card.append(create('small','learned','Learned for similar questions · '+row.correction));
   }
   function bubble(row,existing){
@@ -345,7 +431,7 @@ export function setupAnswers(tour,acts){
     const q=question.trim();if(!q||busy||kb.waiting||vault.restoring)return;
     const controller=new AbortController();busy=controller;
     await loaded;
-    input.value='';input.blur();suggest([]);
+    react("think");input.value='';input.blur();suggest([]);
     const card=create('div','bot busy'),title=create('div','byline','Aero'),line=create('p','','Checking your question…');
     card.append(title,line);thread.append(create('p','human',q),card);scrollEnd();
     send.setAttribute('aria-label','Stop response');send.textContent='■';
@@ -372,7 +458,7 @@ export function setupAnswers(tour,acts){
         timer=setTimeout(()=>controller.abort('timeout'),55000);
         const reference=explain||plan.unknown?'':plan.text+' '+(product>=0?products[product].about+' '+products[product].keys:'');
         const previous=book.history.slice(book.lastForget).filter(t=>t.cloud&&!t.interrupted&&!t.refs?.length&&!t.correction&&t.vote!==-1).slice(-4).map(t=>[t.q.slice(0,320),t.text.slice(0,620)]);
-        const result=await brain.generate({question:q,previous,context:explain?{}:book.context(q,product),reference,
+        const result=await brain.generate({question:q,preferences:cloudOptions(),previous,context:explain?{}:book.context(q,product),reference,
           evidence:explain?String(plan.grounding).slice(0,3500):'',privateSource},partial=>{
           if(controller.signal.aborted||book.blocked(partial))return;
           const nearBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
@@ -400,6 +486,7 @@ export function setupAnswers(tour,acts){
       if(controller.signal.reason==='visitor'){row.text='Response stopped.';row.kind='';row.links=[];row.refs=[];row.interrupted=true}
       else if(controller.signal.aborted)row.kind='Guide · AI timed out';
       if(controller.signal.reason!=='erase'){
+        react(row.interrupted||/limit|unavailable|timed out/.test(row.kind)?'oops':row.refs?.length?'search':/thank|great|awesome|धन्यवाद/i.test(q)?'happy':'nod');
         book.add(row);persist(row);bubble(row,card);
         suggest(plan.options.filter(s=>key(s)!==key(q)));
       }
@@ -427,7 +514,7 @@ export function setupAnswers(tour,acts){
   aiButton.onclick=()=>{if(!busy&&!vault.busy)brain.toggle()};
   $('#save-chats').onclick=async()=>{
     if(busy||kb.waiting||vault.busy)return;
-    saving=!saving;try{localStorage.setItem('aero-save',saving?'on':'off')}catch{}
+    saving=!saving;loadOptions();try{localStorage.setItem('aero-save',saving?'on':'off')}catch{}
     loaded=restore();await loaded;showHistory();
   };
   $('#export-chats').onclick=()=>{
@@ -438,11 +525,12 @@ export function setupAnswers(tour,acts){
   $('#keep').onclick=()=>{$('#delete-confirm').hidden=true};
   $('#erase').onclick=async()=>{
     if(vault.busy||kb.waiting)return;
-    busy?.abort('erase');
+    busy?.abort('erase');motion?.cancel();
     const hadBackup=vault.connected;
     await vault.erase();
     await loaded;
     try{await Promise.all([store.clear(),kb.clear()])}catch{working=false}
+    try{localStorage.removeItem(prefsKey)}catch{}loadOptions();
     book.reset();shown=0;jokes=0;product=-1;input.value='';showHistory();stats();
     $('#delete-confirm').hidden=true;
     if(hadBackup&&vault.connected)$('#memory-note').textContent='Local copy cleared. Delete the remaining cloud backup under Encrypted cloud backup.';
@@ -450,7 +538,7 @@ export function setupAnswers(tour,acts){
   };
   form.onsubmit=e=>{e.preventDefault();if(busy)busy.abort('visitor');else ask(input.value)};
   modal.querySelector('.round').onclick=()=>modal.close();
-  modal.addEventListener('close',()=>{busy?.abort('visitor')});
+  modal.addEventListener('close',()=>{motion?.cancel();busy?.abort('visitor')});
   modal.onclick=e=>{
     if(e.target!==modal)return;
     const r=modal.getBoundingClientRect();
