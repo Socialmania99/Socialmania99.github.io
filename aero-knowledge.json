@@ -2,6 +2,17 @@
   "format": "aero-sources-1",
   "sources": [
     {
+      "title": "Aero lacks the requested information",
+      "kind": "Q&A",
+      "sections": [
+        {
+          "label": "Website FAQ",
+          "text": "You can request a new Copyit feature through the feedback section on the Socialmania99 website.\n\nSelect Copyit as the project, describe the feature you would like to see and explain how it would improve your workflow.\n\nReview your submission before posting it publicly on GitHub. Avoid including passwords or personal information.",
+          "question": "How can I request a new feature for Copyit?"
+        }
+      ]
+    },
+    {
       "title": "Aero · Privacy and Training",
       "kind": "Q&A",
       "sections": [
