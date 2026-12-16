@@ -2,12 +2,34 @@
   "format": "aero-sources-1",
   "sources": [
     {
+      "title": "Aero · Privacy and Training",
+      "kind": "Q&A",
+      "sections": [
+        {
+          "label": "Privacy and Knowledge Management",
+          "text": "Aero can remember preferences, corrections and information you choose to share when memory is enabled.\n\nPersonal lessons and corrections are stored in your browser by default. Optional encrypted cloud backup is available for supported data.\n\nVisitors can submit feedback separately for owner review. Only reviewed and published knowledge becomes available to everyone.\n\nYou can manage or remove saved information through Memory & AI.",
+          "question": "Does Aero learn from my conversations?"
+        }
+      ]
+    },
+    {
+      "title": "Aero · Privacy and Training",
+      "kind": "Q&A",
+      "sections": [
+        {
+          "label": "Privacy and Knowledge Management",
+          "text": "Aero can remember preferences, corrections and information you choose to share when memory is enabled.\n\nPersonal lessons and corrections are stored in your browser by default. Optional encrypted cloud backup is available for supported data.\n\nVisitors can submit feedback separately for owner review. Only reviewed and published knowledge becomes available to everyone.\n\nYou can manage or remove saved information through Memory & AI.",
+          "question": "Does Aero learn from my conversations?"
+        }
+      ]
+    },
+    {
       "title": "Where is the Classic website switch?",
       "kind": "Q&A",
       "sections": [
         {
-          "label": "Saved reply",
-          "text": "Select Classic beside Contact in the navigation bar to explore the original website. Select Aero in the same position to return to the interactive experience.",
+          "label": "Website Navigation",
+          "text": "You can switch between the Aero and Classic versions of Socialmania99 at any time.\n\n1. Open the Socialmania99 website.\n2. Locate the Classic switch beside Contact in the navigation bar.\n3. Click Classic to explore the original website.\n\nTo return to the interactive Aero experience, select the Aero switch on the Classic website.\n\nBoth versions are available through the same website.",
           "question": "Where is the Classic website switch?"
         }
       ]
