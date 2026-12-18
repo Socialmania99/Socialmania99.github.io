@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="../">
+<title>Aero Studio · Socialmania99</title>
+<meta name="description" content="Chat with Aero, explore your documents and create images in one workspace.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://socialmania99-aero.socialmania99.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="assets/turn/36.webp">
+<link rel="stylesheet" href="aero/ui.css">
+<script type="module" src="aero/studio.js"></script>
+</head>
+<body>
+<button id="shade" aria-label="Close sidebar" hidden></button>
+<aside id="rail">
+ <div class="brand"><img src="assets/social-mania.webp" alt="">Aero Studio<button class="icon" id="collapse" data-i="panel" title="Hide sidebar"></button></div>
+ <button id="new" data-i="plus">New chat <kbd>Ctrl K</kbd></button>
+ <nav aria-label="Workspace">
+ <button id="search" data-i="search">Search chats</button>
+ <button id="art" data-i="image">Create image</button>
+ <button id="files" data-i="file">Research</button>
+ <button id="voice" data-i="wave">Voice</button>
+ </nav>
+ <div class="history"><div class="caption">Recent chats</div><div id="recent"></div></div>
+ <div class="account"><span class="person" data-i="person"></span><div>Guest<small id="local">On this device</small></div><button class="icon" id="settings" data-i="settings" title="Studio settings"></button></div>
+</aside>
+<main>
+ <header><button class="icon" id="expand" data-i="panel" title="Show sidebar"></button>
+ <button id="model" aria-haspopup="dialog"><span class="emblem" data-i="spark"></span><span id="modelName">Aero Auto</span><span data-i="down"></span></button>
+ <div class="spacer"></div>
+ <button class="icon" id="temp" title="Temporary chat" data-i="temp" aria-pressed="false"></button>
+ <button class="icon" id="theme" title="Switch theme" data-i="moon"></button>
+ <a id="home" href="./" title="Back to Socialmania99"><span>Socialmania99</span><i data-i="external"></i></a>
+ </header>
+ <section id="space">
+  <div id="intro">
+   <div id="sky" aria-hidden="true"><div id="mist"></div><svg viewBox="0 0 1400 260" preserveAspectRatio="none" id="silk"></svg></div>
+   <div class="bot" aria-hidden="true"><span>✦</span><img src="assets/turn/36.webp" alt=""><span>✦</span><span>✦</span></div>
+   <h1 id="hello">How can I help <em>today?</em></h1>
+   <p id="sub">Ask a question, explore a file or create an image.</p>
+  </div>
+  <div id="feed" hidden><div id="messages" role="log" aria-live="polite"></div></div>
+  <div id="dock">
+   <div id="banner" hidden></div>
+   <form id="box" autocomplete="off">
+    <div id="ticket" hidden><span id="ticketText"></span><button type="button" class="icon" title="Remove attachment" id="remove" data-i="x"></button></div>
+    <textarea rows="2" id="prompt" aria-label="Message Aero" placeholder="Ask Aero anything…" maxlength="1800"></textarea>
+    <div id="controls">
+     <button type="button" id="attach" class="icon" data-i="clip" title="Attach a document"></button>
+     <button type="button" id="tools" data-i="tools">Tools</button>
+     <select id="style" aria-label="Image style" hidden><option value="natural">Natural</option><option value="studio">Studio</option><option value="3d">3D</option><option value="cinema">Cinematic</option><option value="illustration">Illustration</option><option value="watercolor">Watercolor</option></select>
+     <div class="spacer"></div>
+     <button type="button" id="mic" class="icon" data-i="mic" title="Dictate"></button>
+     <button id="send" class="icon" data-i="send" title="Send message"></button>
+    </div>
+   </form>
+   <div id="ideas">
+    <button data-i="pen" data-q="Help me write a concise announcement about ">Help me write</button>
+    <button data-i="code" data-q="Write and explain a function that ">Code</button>
+    <button data-i="bulb" data-q="Suggest five original ideas for ">Brainstorm</button>
+    <button data-i="image" id="draw">Create image</button>
+   </div>
+   <div id="notice" role="status"></div>
+  </div>
+ </section>
+ <footer><span id="connection"></span><span id="privacy">Chats stay on this device. Sent prompts go to Cloudflare.</span></footer>
+</main>
+<input type="file" id="file" hidden>
+<dialog id="pop" aria-labelledby="popTitle"><div class="top"><h2 id="popTitle"></h2><button class="icon" id="close" data-i="x" title="Close"></button></div><div id="body"></div></dialog>
+<noscript>Enable JavaScript to open Aero Studio.</noscript>
+</body></html>

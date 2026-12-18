@@ -1,167 +1,117 @@
-SOCIALMANIA99  /  AERO STUDIO                                      PHASE 3A–3D
-Owner dashboard and training manager
-Website update for Socialmania99/Socialmania99.github.io on main
+AERO STUDIO  /  SOCIALMANIA99                             PHASE 4A
+Public workspace · GPT-OSS 120B · Research · Browser voice · Images
 
-Start here
-──────────
-Keep your current website. Delete nothing. This is an update for your existing
-repository. Keep assets, vendor, classic, CNAME, aero-config.json,
-aero-knowledge.json, read-sources.js, aero-pdf.js and all other existing files.
-No owner key, GitHub token or Wrangler credentials belong in the repository.
+This patch targets Socialmania99/Socialmania99.github.io on main.
+Base commit abf6809808807b2f69e2095a7828ddbf2258c68c
+No account, deployment or billing changes have been made for you.
 
-The standalone preview is for practice. Open it in Chrome or Edge. It contains
-the public snapshot of five sources and 13 Q&A pairs. It has a separate local
-draft and no access to the Worker. The live dashboard reads the website file.
+1   Check your starting point
 
-1   Extract and check
-─────────────────────
-Right-click the downloaded ZIP and choose Extract All. Open the folder containing
-this file, UPLOAD and verify.mjs. Click the File Explorer address bar, enter
-powershell and press Enter. In that window run
+    https://github.com/Socialmania99/Socialmania99.github.io
+    Save the latest commit ID. Keep a copy of your current Cloudflare
+    deployment ID and your private Aero Studio draft. If you changed
+    index.html since the base commit, merge the two Studio links and
+    styles from Website/index.html instead of overwriting those edits.
+    Keep all other website files, including the original chatbot, assets,
+    Classic, CNAME, owner.html, aero-config.json, aero-knowledge.json,
+    memory.js, read-sources.js, knowledge.js and document readers.
 
-    node verify.mjs
-    node .\Checks\check.mjs
-    node .\Checks\phase3.mjs
+    Extract this ZIP. Open PowerShell in the extracted folder containing
+    Website, Worker and verify.mjs. With Node.js 20 or newer run
 
-These local tests use Node.js 22 or newer and do not need your owner key.
-Keep this PowerShell window open. If a package check fails, extract a fresh copy.
+    node .\verify.mjs
 
-2   Install the dashboard and training manager on GitHub
-───────────────────────────────────────────────────────
-Open https://github.com/Socialmania99/Socialmania99.github.io/upload/main
+    The initial check is offline and verifies each installation file.
 
-• Open UPLOAD on your PC. Select everything INSIDE it, including aero-backend.
-  Drag those items into GitHub. The root should show owner.html and index.html.
-  If the paths start with UPLOAD/, cancel and drag the contents instead.
-• Confirm 14 files in the upload selection. GitHub may omit wrangler.jsonc from
-  the change list because it is identical. Merge the aero-backend folder. Leave
-  every other file in that folder alone. No existing lessons are in this upload.
-• Use the commit message “Add Aero Studio and reviewed training workflow”.
-  Commit to main or merge your pull request. Wait for your Pages job to finish.
-  https://github.com/Socialmania99/Socialmania99.github.io/actions
+2   Update the existing Worker for images and direct replies
 
-For the first check open https://www.socialmania99.com/owner.html
-You can also go to Ask Aero → Train Aero → Back up or share knowledge →
-Owner dashboard. On a phone use the menu in the top left. Press Ctrl+F5 if the
-old website is still displayed. Expect five sources and 13 Q&A pairs unless you
-have updated your public knowledge since this build.
+    You can start with the public chat alone on the existing GPT-OSS
+    Worker. The new image service needs this update. Review the limits,
+    allowed website origins and Worker name in Worker/aero-backend/
+    wrangler.jsonc before deployment. Keep the same Cloudflare account,
+    Worker name, Durable Object binding and migration. Retain your existing
+    owner and GitHub secrets. Never put secrets in a public file.
 
-This step enables the editor, import, checks, snapshots, answer tests and
-reviewed publishing with your existing v2 Worker. GitHub Pages cannot update
-the Worker. Complete step 3 for feedback and cloud reply preferences.
+    Run these commands separately from the extracted folder.
 
-3   Upgrade your existing Cloudflare Worker
-──────────────────────────────────────────
-Use the same PowerShell window as step 1. Confirm that you see your original
-Cloudflare account. Run each command separately.
+    npx --yes wrangler@4 whoami
 
-    npx --yes wrangler@4.173.1 whoami
+    If you are signed out, run npx --yes wrangler@4 login first.
+    Confirm the correct account before the next commands.
 
-If Wrangler is signed out, run npx --yes wrangler@4.173.1 login and finish
-authorization in the browser. Check whoami again. Stop if the account is wrong.
+    npx --yes wrangler@4 deploy --dry-run --config .\Worker\aero-backend\wrangler.jsonc --keep-vars
 
-    npx --yes wrangler@4.173.1 deploy --dry-run --config .\UPLOAD\aero-backend\wrangler.jsonc --keep-vars
+    npx --yes wrangler@4 deploy --config .\Worker\aero-backend\wrangler.jsonc --keep-vars
 
-Look for socialmania99-aero in the configuration and the AI, VAULTS,
-REQUEST_LIMIT and CHAT_LIMIT bindings in the output. The next command updates
-the actual Worker. Use it only for the intended account.
+    Open https://socialmania99-aero.socialmania99.workers.dev/v1/status
+    Look for ai true, imageVersion 1 and guestImagesPerDay 3.
+    Check owner retains its previous value. A status response confirms
+    configuration only. Inference and safety screening can use credits.
 
-    npx --yes wrangler@4.173.1 deploy --config .\UPLOAD\aero-backend\wrangler.jsonc --keep-vars
+    Guest image attempts have two simultaneous limits. The default is three
+    per network address and ten across the whole site each UTC day, with
+    a short rate limit of two per minute per network. Failed or filtered
+    AI calls can count. A family, office or mobile carrier may share a
+    network. Counters use a daily salted digest of the address, stored
+    until the next active day. These are provisional guest limits.
+    Set MAX_DAILY_IMAGES to "0" and redeploy to disable images.
+    The daily chat budget is shared with the homepage and defaults to 100.
 
-This reuses your existing Worker name, storage binding and owner secret names.
-No new database or workers.dev address is needed. Keep AERO_PUBLISH_KEY and
-GITHUB_CONTENTS_TOKEN in Cloudflare. Do not rerun the original setup or create a
-second Worker. Your Cloudflare usage limits still apply.
+3   Upload to GitHub Pages
 
-4   Check the installation
-──────────────────────────
-    node verify.mjs --live
+    Open https://github.com/Socialmania99/Socialmania99.github.io/upload/main
+    Inside Website, select index.html and the entire aero folder. Drop
+    both into the upload page. You should see seven files including
+    index.html and aero/index.html at these exact paths. Do not upload
+    Website as a parent folder. Commit to main and wait for Pages.
 
-The command reads public files and Worker status. It checks file hashes for
-this release. It never sends a conversation, requests AI output or publishes.
-A CHECK beside a file can mean Pages is still deploying, a cached copy was
-served or that the file was subsequently edited. Recheck after deployment.
-If the Worker check fails, open the following URL in your browser
+    The Worker is deployed through Wrangler separately. To keep its source
+    in sync, also merge the two files inside Worker/aero-backend into the
+    existing aero-backend folder in the repository, preserving check.mjs
+    and all other files. Never upload Worker as a parent folder, the ZIP,
+    .wrangler, credentials, drafts or the offline preview.
+    Do not install the earlier direct-replies ZIP over this patch.
 
-https://socialmania99-aero.socialmania99.workers.dev/v1/status
+4   Verify
 
-Look for owner true, publishVersion 2, feedbackVersion 1 and preferenceVersion 1.
-The publication interface stays at version 2 by design. A missing feedback or
-preference field usually means the old Worker is running. If owner is false,
-check that both named secrets above are still configured. Do not share them.
+    From the extracted folder run
 
-5   Try a first lesson without publishing
-────────────────────────────────────────
-• Select Import files. Choose Practice.csv from this package. Expand the
-  preview. Choose Add to draft. Existing sources remain in place.
-• Open Test answers. Ask “How can I check a draft answer in Aero Studio?”
-  Check the source below the result. This runs the same local search code as
-  the site, without calling a model or including private chat memory.
-• To undo, open Version history → View snapshot → Restore to draft. The latest
-  20 earlier versions are kept in this browser. The first backup is created
-  on the first edit. Download the draft before clearing browser data.
-• The practice file is optional. Do not publish it unless it belongs on the site.
+    node .\verify.mjs --live
 
-6   Publish a real edit
-───────────────────────
-• Edit a source, select a lesson from its drop-down and change the answer.
-  Use Topic or reference to organize passages. Select Save draft.
-• Use Quality checks to compare repeated or conflicting lessons. Review names,
-  filenames, every answer, dates, confidential material and personal details.
-  Automated checks cannot identify every privacy issue or semantic conflict.
-• Under Review & publish, check the old and new text, removed sources and
-  Full outgoing library. Tick the approval box. Publishing replaces the entire
-  public JSON file. Removing a source here also removes it for visitors.
-• Select Publish as website owner. Enter only your Aero publishing key in the
-  secure dialog. Choose Confirm publication. The Worker checks the key and
-  repository version. Wait for the commit link, then for Pages to deploy.
-• Reload in a private browser window. Ask the new question. The Worker's
-  cached examples can take another three minutes to refresh.
+    This uses public GET requests to compare the installed website files
+    and check the intended Worker address and service flags. It never
+    submits a question, uploads a file, charges for generation or asks
+    for your owner key. CDN caching or later edits can cause differences.
 
-If the publish button is unavailable, make sure you have an actual change,
-a current website copy, no blocking findings, the live URL and a configured
-owner connection. The offline preview never publishes.
+    Open https://www.socialmania99.com/ in a fresh private window.
+    Check the original chatbot and the Studio link. Open /aero/ directly.
+    Click the model selector. In Aero Library ask
+    Where is the Classic website switch?
+    Use GPT-OSS 120B for a general question. Ask a follow-up. Confirm
+    that a reload saves the conversation in the sidebar. Try a temporary
+    conversation and verify it is absent from saved chats when closed.
+    Test a short text document with no private information. Inspect the
+    excerpt. Cancel once and then approve it. Check microphone access and
+    read-aloud on a supported browser. Voice may use browser vendor services.
+    In Create image, try one family-friendly prompt and download the result.
+    This last step uses the live AI service. Check the owner dashboard at
+    https://www.socialmania99.com/owner.html without publishing a change.
 
-If a write times out, first look at
-https://github.com/Socialmania99/Socialmania99.github.io/commits/main/aero-knowledge.json
-If the commit exists, wait for deployment and refresh. Do not resubmit it.
-If a newer version exists, download your draft. Open Settings → Load website
-copy. Reapply your changes to that copy, checking for conflicts. When publishing
-a manual export, verify the repository has not changed since your review.
-Export website file makes aero-knowledge.json. Upload only that reviewed file
-beside index.html if you choose the manual route. A draft backup is private.
+5   Privacy and rollback
 
-7   Use visitor feedback and memory
-────────────────────────────────────
-Helpful, Skip this answer and Teach Aero remain personal actions. Send feedback
-is separate. It sends only a chosen rating and text typed for sharing after
-the visitor agrees. No complete transcript or answer is copied into the inbox.
-Feedback inbox → Unlock inbox uses the existing Aero publishing key. Open
-submissions are grouped as helpful, missing or incorrect. Draft answer opens
-a new editable lesson. Verify any visitor claim yourself. Save and review it
-before publication. Remove a submission separately when you have dealt with it.
-The inbox holds 80 open items, each for up to 30 days. It locks on navigation,
-tab changes or after five minutes. Saving a draft makes a separate local copy.
+    Studio guest chat history and images are stored in this browser
+    separately from the site chatbot. Anyone on that browser profile can
+    read saved conversations. Cloud questions send the current prompt and
+    up to four previous cloud exchanges from the same conversation.
+    Document requests send the question and approved excerpt only. A long
+    document is sampled or searched. Review the excerpt for missing context.
+    Image requests send only the prompt, style and confirmation to the Worker.
+    Avoid sensitive data. Temporary mode skips local history persistence.
+    It does not override cloud providers' retention terms.
 
-Under Ask Aero → Memory & AI → Reply preferences, choose a language and style.
-These influence generated cloud replies. Exact saved answers remain verbatim.
-Forget removes one active fact. The old messages remain until you clear chat.
-The public editor is a local workspace anyone can open. Drafts and snapshots are
-visible to people using the same browser profile. Use a trusted device. The
-Worker checks the owner key for the private inbox and every publication.
+    For a website rollback revert only this patch's GitHub commit. To roll
+    back the backend select the previous deployment for socialmania99-aero
+    in Cloudflare. Keep the current knowledge and configuration files.
+    The public and owner dashboards share published answers. Guest messages
+    never automatically become public training examples.
 
-Research imports support readable PDFs, DOCX, PPTX, XLSX, TXT, Markdown,
-CSV, TSV and JSON. Scanned documents need OCR. Use up to 20 documents per
-batch, 20 MB per file and 40 MB combined. Published library limits are 120
-sources and 700 KB formatted UTF-8 JSON. Create explicit Q&A pairs to make
-lessons available as cloud examples. The Worker indexes up to 1,000 pairs.
-Aero uses retrieval, conversation memory and approved examples. These updates
-do not fine-tune or replace the underlying GPT-OSS model.
-
-Rollback
-────────
-Keep a draft backup and your last good Git commit ID. Revert only the website
-update commit on GitHub to roll back the interface. To roll back the Worker,
-use the previous deployment in your Cloudflare dashboard. Reverting website
-files does not revert a separate knowledge publication. Avoid restoring an
-old repository archive over your current training data.

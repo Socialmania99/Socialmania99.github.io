@@ -1,0 +1,25 @@
+{
+  "name": "socialmania99-aero",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "VAULTS", "class_name": "AeroStorage" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AeroStorage"] }],
+  "ratelimits": [
+    { "name": "REQUEST_LIMIT", "namespace_id": "9901", "simple": { "limit": 45, "period": 60 } },
+    { "name": "CHAT_LIMIT", "namespace_id": "9902", "simple": { "limit": 8, "period": 60 } },
+    { "name": "IMAGE_LIMIT", "namespace_id": "9903", "simple": { "limit": 2, "period": 60 } }
+  ],
+  "vars": {
+    "ORIGINS": "https://www.socialmania99.com,https://socialmania99.com,https://socialmania99.github.io",
+    "MAX_DAILY_CHATS": "100",
+    "GUEST_IMAGES_PER_DAY": "3",
+    "MAX_DAILY_IMAGES": "10",
+    "MAX_DAILY_WRITES": "500"
+  }
+}
