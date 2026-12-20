@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    #studio-link{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.9rem;color:var(--tint);margin-top:16px}
+    #studio-link:hover{text-decoration:underline}
+    #ask .studio-entry{font-size:.75rem;padding:7px 10px;border-radius:18px;border:1px solid var(--line);color:var(--tint);white-space:nowrap}
+    #ask .studio-entry:hover{background:var(--wash)}
+    @media(max-width:460px){#ask .studio-entry span{display:none}#ask .studio-entry{padding:6px}#ask .heading{gap:5px;padding-inline:9px}}
+    @media(max-width:370px){#ask .aero-avatar{display:none}}
+  </style>
   <title>Socialmania99 — Productivity Tools for Chrome, Windows and Android</title>
   <meta name="description" content="Capture text from your screen, organize AI conversations, and automate repetitive tasks with productivity tools for Chrome, Windows, and Android.">
   <meta name="theme-color" content="#070708">
@@ -165,6 +173,7 @@
       <button id="brain" type="button" title="Memory and AI" aria-controls="brain-panel" aria-expanded="false" aria-label="Memory and AI">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></svg>
       </button>
+      <a href="./aero/" class="studio-entry" aria-label="Open Aero Studio"><span>Aero </span>Studio ↗</a>
       <button type="button" class="round" aria-label="Close guide"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     </div>
     <div id="kb-tabs" role="group" aria-label="Aero workspace">
@@ -262,6 +271,7 @@
             <a href="#projects" class="btn primary"><svg class="icon i-layers" aria-hidden="true"><use href="#layers"/></svg> Explore products</a>
             <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> GitHub</a>
           </div>
+          <a href="./aero/" id="studio-link">Open Aero Studio ↗</a>
         </div>
         <div class="scene" data-mode="orbit">
           <div class="field" aria-hidden="true">
