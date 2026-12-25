@@ -33,10 +33,25 @@ async function refresh(note=''){
  const data=await api('dashboard');login.hidden=true;$('lock').hidden=false;board.replaceChildren();status.textContent=note;window.scrollTo(0,0);
  const {cfg,stats:s,today:t}=data;
  const nav=node('nav'),cards=node('div','','stats');
- for(const [label,url] of [['Access','#access'],['Members','#members'],['Evaluation','#evaluation'],['Audit','#audit'],['Training & feedback ↗','owner.html'],['Studio ↗','aero/']]){
+ for(const [label,url] of [['Connections','#connections'],['Access','#access'],['Members','#members'],['Evaluation','#evaluation'],['Audit','#audit'],['Training & feedback ↗','owner.html'],['Studio ↗','aero/']]){
   const a=node('a',label);a.href=url.startsWith('#')?'aero/admin.html'+url:url;nav.append(a)
  }
  board.append(node('h1','Studio operations'),nav,cards);
+ const checks=section('Connections','Check provider access and monthly INR prices without generating media or creating charges.','connections');
+ const details=node('div','','stats');
+ details.setAttribute('aria-live','polite');
+ checks.append(button('Check connections',async()=>{
+  details.textContent='Checking…';
+  try{
+   const {results}=await api('connections');
+   details.replaceChildren();
+   for(const [label,value] of Object.entries(results)){
+    const card=node('article',label);
+    card.append(node('p',value));details.append(card)
+   }
+  }catch(e){details.textContent='Check the Phase 4M Worker deployment and admin session.';throw e}
+ }),details);
+ board.append(checks);
  for(const [name,value] of [['Studio accounts',s.visitors],['Trials started',s.trials],['Credits today',t.cost+' / '+cfg.budget],['Video attempts today',t.media+' / '+cfg.media],['Completed requests',s.completed],['Failed requests',s.failed],['Reported chat cost','$'+s.usd.toFixed(3)],['Gross charges','₹'+(s.billed/100).toFixed(2)]]){
   const x=node('article',name);x.append(node('strong',String(value)));cards.append(x)
  }

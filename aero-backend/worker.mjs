@@ -656,9 +656,9 @@ async function billingAction(env,uid,body,w){
  if(body.mode==='checkout'){
   const plan=body.plan,id=planId(env,plan);
   if(billing(env)==='test'&&!w.invited)fail(403,'pilot');
-  if(!id||!/^plan_[a-zA-Z0-9]+$/.test(id)||body.confirm!==true||!w.cfg.enabled)fail(400,'plan');
+  if(!validPlanId(id)||body.confirm!==true||!w.cfg.enabled)fail(400,'plan');
   const item=await razor(env,'plans/'+id);
-  if(item.id!==id||item.period!=='monthly'||item.interval!==1||item.item?.currency!=='INR'||item.item.amount!==prices[plan])fail(409,'plan-mismatch');
+  if(!matchesPlan(item,id,plan))fail(409,'plan-mismatch');
   await ledger(env,{cmd:'checkout',uid});
   const val=await razor(env,'subscriptions',{plan_id:id,quantity:1,total_count:12,customer_notify:true,expire_by:Math.floor(Date.now()/1000)+3600});
   const bill=invoice(env,plan,val);
@@ -720,16 +720,57 @@ async function info(env,w,admin=false){
  const models=rows.filter(x=>cfg.models.includes(x.id));
  const features=Object.keys(connected).filter(k=>connected[k]&&(k==='basic'||cfg.enabled&&cfg.features.includes(k)));
  const payment=billing(env);
- const plans=Object.entries(prices).map(([id,price])=>({id,price,credits:tariffs[id],enabled:!!(payment&&(payment!=='test'||admin||w.invited)&&planId(env,id)&&cfg.enabled)}));
+ const plans=Object.entries(prices).map(([id,price])=>({id,price,credits:tariffs[id],enabled:!!(payment&&(payment!=='test'||admin||w.invited)&&validPlanId(planId(env,id))&&cfg.enabled)}));
  const meta={models:cfg.enabled?models:[],features,charges,plans,payment,catalogError,trialAvailable:cfg.enabled&&cfg.trial};
  if(admin)return {...w,...meta,connected,router:!!env.OPENROUTER_API_KEY,catalog:rows};
  const {cfg:omit,...rest}=w;
  return {...rest,...meta}
 }
+// Explicit admin action. Only GET requests, no prompts, purchases or raw responses.
+async function connections(env){
+ const results={
+  Firebase:firebase(env)?'Identifiers configured · verify with a real inbox':'Missing or invalid identifiers',
+  'Workers AI':env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0?'Bound · inference untested':'Check bindings and quota',
+  'fal media':env.FAL_KEY?'Key present · generation untested':'Off',
+  Razorpay:billing(env)||'Off or incomplete'
+ };
+ async function probe(label,enabled,check){
+  if(!enabled){results[label]='Off';return}
+  try{results[label]=await check()?'Verified':'Check configuration'}
+  catch{results[label]='Request failed'}
+ }
+ async function get(url,key){
+  const res=await requestOnce(url,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(9000)});
+  if(!res.ok)throw Error('provider');
+  return res.json()
+ }
+ await Promise.all([
+  probe('OpenRouter key',env.OPENROUTER_API_KEY,async()=>{
+   const {data}=await get('https://openrouter.ai/api/v1/key',env.OPENROUTER_API_KEY);
+   return !!data&&typeof data.usage==='number'&&data.limit_remaining!==0
+  }),
+  probe('OpenAI model list',env.OPENAI_API_KEY,async()=>{
+   const {data}=await get('https://api.openai.com/v1/models',env.OPENAI_API_KEY);
+   return Array.isArray(data)&&data.length>0
+  }),
+  ...Object.keys(prices).map(plan=>probe('Monthly '+plan,billing(env),async()=>{
+   const id=planId(env,plan);
+   if(!validPlanId(id))return false;
+   return matchesPlan(await razor(env,'plans/'+id),id,plan)
+  }))
+ ]);
+ return {results}
+}
+const validPlanId=id=>typeof id==='string'&&/^plan_[a-zA-Z0-9]+$/.test(id);
+function matchesPlan(item,id,plan){
+ return item?.id===id&&item.period==='monthly'&&item.interval===1&&item.item?.currency==='INR'&&item.item.amount===prices[plan]
+}
+
 async function adminRequest(req,env,token){
  const secret=env.AERO_ADMIN_KEY;
  if(!secret||secret.length<32||secret===env.AERO_PUBLISH_KEY||!token||hex(await digest(secret))!==hex(await digest(token)))fail(403,'admin-key');
  const body=await read(req,12000);
+ if(body.mode==='connections')return connections(env);
  if(body.mode==='dashboard'){
   if(body.cursor&&!/^[a-f0-9]{64}$/.test(body.cursor))fail(400,'cursor');
   return info(env,await ledger(env,{cmd:'admin',cursor:body.cursor||''}),true)
@@ -908,7 +949,7 @@ export default {
   const send=(data,status=200)=>Response.json(data,{status,headers});
   try{
    if(req.method==='GET'&&path==='/v1/status'){
-    return send({api:'aero-v1',studioVersion:'4L',accounts:firebase(env),accountVersion:1,guestImagesPerDay:imagesReady(env)?guestLimit(env):0,imageVersion:imagesReady(env)?1:0,imageModel:imagesReady(env)?IMAGE_MODEL:null,model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env),publishVersion:2,preferenceVersion:1,feedbackVersion:env.VAULTS&&publishReady(env)?1:0});
+    return send({api:'aero-v1',studioVersion:'4M',accounts:firebase(env),accountVersion:1,guestImagesPerDay:imagesReady(env)?guestLimit(env):0,imageVersion:imagesReady(env)?1:0,imageModel:imagesReady(env)?IMAGE_MODEL:null,model:MODEL,ai:!!(env.AI&&env.VAULTS&&Number(env.MAX_DAILY_CHATS)>0),memory:!!env.VAULTS,owner:publishReady(env),publishVersion:2,preferenceVersion:1,feedbackVersion:env.VAULTS&&publishReady(env)?1:0});
    }
    if(path==='/v1/razorpay')return send(await hook(req,env));
    if(!allowed)fail(403,'origin');
