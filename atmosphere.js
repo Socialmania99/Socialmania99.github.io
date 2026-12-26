@@ -63,6 +63,7 @@ export function createAtmosphere(reduced){
     back.style.setProperty('--shift',(!prefs.parallax?0:y*4).toFixed(2)+'%');
   }};
   function updateColors(){
+    settings.phase=(settings.phase%stamps.length+stamps.length)%stamps.length;
     const index=Math.floor(settings.phase);
     const t=smooth(settings.phase-index);
     const hue=j=>mix(stamps[(index+j)%stamps.length],stamps[(index+j+1)%stamps.length],t);
@@ -210,7 +211,7 @@ export function createAtmosphere(reduced){
   new MutationObserver(()=>{needsPaint=true}).observe(root,{attributes:true,attributeFilter:['class']});
   const step=now=>{
     requestAnimationFrame(step);
-    const elapsed=lastTime?Math.min(.1,(now-lastTime)/1000):0;lastTime=now;
+    const elapsed=lastTime?Math.max(0,Math.min(.1,(now-lastTime)/1000)):0;lastTime=now;
     countdown(now);
     if(settings.cycle)settings.phase=(settings.phase+elapsed/6.2)%stamps.length;
     grains.frame(now,settings.texture);

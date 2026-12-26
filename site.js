@@ -7,7 +7,7 @@ import { guide } from './tour.js?v=7';
 import { poses, movement, articulate, jointPhase, periods, rest } from './gestures.js?v=6';
 import { anchors, filmAxes } from './anchors.js?v=6';
 import { createDisplay } from './expressions.js';
-import { createAtmosphere } from './atmosphere.js?v=9';
+import { createAtmosphere } from './atmosphere.js?v=10';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const html = document.documentElement;

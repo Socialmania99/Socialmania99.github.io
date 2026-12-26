@@ -4,12 +4,15 @@
   <p><a href="https://www.socialmania99.com/"><strong>Visit Aero</strong></a> · <a href="https://www.socialmania99.com/classic/">Classic portfolio</a> · <a href="https://github.com/Socialmania99">GitHub profile</a></p>
 </div>
 
-This repository serves both editions of my portfolio on GitHub Pages. Aero introduces my weekend projects and can help visitors choose between [Copyit](https://github.com/Socialmania99/copyit), [Archiv AI](https://github.com/Socialmania99/archiv-ai) and [Click Automator Pro](https://github.com/Socialmania99/click-automator-pro).
+This repository serves the interactive journey and both editions of my portfolio on GitHub Pages. Aero introduces my weekend projects and can help visitors choose between [Copyit](https://github.com/Socialmania99/copyit), [Archiv AI](https://github.com/Socialmania99/archiv-ai) and [Click Automator Pro](https://github.com/Socialmania99/click-automator-pro).
 
 | Edition | Entry file | Visitor URL |
 | --- | --- | --- |
-| Aero | `index.html` | [www.socialmania99.com](https://www.socialmania99.com/) |
+| Journey | `index.html` | [www.socialmania99.com](https://www.socialmania99.com/) |
+| Aero | `portfolio.html` | [Full portfolio](https://www.socialmania99.com/portfolio.html) |
 | Classic | `classic/index.html` | [www.socialmania99.com/classic/](https://www.socialmania99.com/classic/) |
+
+Choose sound or muted on entry. Scroll through the scenes, select a chapter in Index or use the left and right arrows. The side tab cycles through five lighting colors. Open **Visit full portfolio** for the complete product information, interactive Aero and customization.
 
 On the Aero portfolio, use **Index** to jump between the six chapters or open Classic and Aero Studio. Use **Aero** in the Classic header to return. The edge markers on desktop follow the active chapter. Open a product preview and use the arrow controls or keyboard to move between the two dashboards.
 
