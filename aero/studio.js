@@ -30,7 +30,8 @@ $('shade').onclick=()=>drawer(false);
 $('collapse').onclick=()=>mobile.matches?drawer(false):document.body.classList.add('closed');
 mobile.onchange=()=>{drawer(false);document.body.classList.remove('closed')};
 decorate();
-let prefs={language:'',tone:'',dark:false};
+function localStorageSafeDark(){try{return localStorage.getItem('sm-theme')!=='light'}catch{return true}}
+let prefs={language:'',tone:'',dark:localStorageSafeDark()};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('studio-prefs')||'{}'))}catch{}
 function theme(){
  document.documentElement.classList.toggle('dark',!!prefs.dark);

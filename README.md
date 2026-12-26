@@ -11,7 +11,7 @@ This repository serves both editions of my portfolio on GitHub Pages. Aero intro
 | Aero | `index.html` | [www.socialmania99.com](https://www.socialmania99.com/) |
 | Classic | `classic/index.html` | [www.socialmania99.com/classic/](https://www.socialmania99.com/classic/) |
 
-Use the two-arrow switch beside **Contact** in either header. Choose **Classic** to see the original design and **Aero** to come back. Small screens have an icon in the header and a labeled link in the menu. Both editions share the blue ribbon logo and remember the light or dark setting on the same website.
+On the Aero portfolio, use **Index** to jump between the six chapters or open Classic and Aero Studio. Use **Aero** in the Classic header to return. The edge markers on desktop follow the active chapter. Open a product preview and use the arrow controls or keyboard to move between the two dashboards.
 
 ## Explore the site
 

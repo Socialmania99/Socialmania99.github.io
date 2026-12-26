@@ -39,8 +39,10 @@
     }else await import('./site.js?v=studio3');
   </script>
   <link rel="stylesheet" href="./aero-chat.css">
+<link rel="stylesheet" href="chapters.css">
+<script defer src="chapters.js"></script>
 </head>
-<body>
+<body data-edition="storyline">
   <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
     <defs>
       <filter id="lit-shell" color-interpolation-filters="sRGB" x="-3%" y="-3%" width="106%" height="106%">
@@ -76,13 +78,16 @@
   <header>
     <div class="wrap bar">
       <a class="brand" href="#home" aria-label="Socialmania99 home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Socialmania99</a>
+      <div class="folio" aria-hidden="true"><span>01</span><i></i>06</div>
       <nav id="menu" aria-label="Main">
         <a href="#home" aria-current="location">Home</a>
         <a href="#about">About</a>
         <a href="#projects">Products</a>
         <a href="#skills">Tech</a>
+        <a href="#support">Support</a>
         <a href="#contact">Contact</a>
         <a href="./classic/" class="edition " aria-label="Switch to Classic" title="Switch to Classic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span>Classic</span></a>
+        <a class="other" href="./aero/">Aero Studio <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
         <button id="nav-customize" type="button" aria-controls="color-panel">Customize color &amp; motion</button>
       </nav>
       <div class="utilities">
@@ -147,7 +152,7 @@
           </section>
         </div>
         <button class="round" type="button" id="theme" aria-label="Switch to light mode"><svg class="icon i-sun" aria-hidden="true"><use href="#sun"/></svg> <svg class="icon i-moon" aria-hidden="true"><use href="#moon"/></svg></button>
-        <button type="button" id="mobile" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
+        <button type="button" id="mobile" aria-controls="menu" aria-expanded="false" aria-label="Index"><span></span><span></span><em>Index</em></button>
       </div>
     </div>
   </header>
@@ -173,7 +178,7 @@
       <button id="brain" type="button" title="Memory and AI" aria-controls="brain-panel" aria-expanded="false" aria-label="Memory and AI">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></svg>
       </button>
-      <a href="./aero/" class="studio-entry" aria-label="Open Aero Studio"><span>Aero </span>Studio ↗</a>
+      <a href="./aero/" class="studio-entry" aria-label="Open Aero Studio"><span>Aero </span>Studio <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
       <button type="button" class="round" aria-label="Close guide"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     </div>
     <div id="kb-tabs" role="group" aria-label="Aero workspace">
@@ -203,7 +208,7 @@
         <details class="kb-manage"><summary>Back up or share knowledge</summary>
           <p>Private backups include your saved source text, even paused items. To restore a backup, add its JSON file above. Matching titles and questions are replaced.</p>
           <div class="kb-actions"><button type="button" class="kb-action" id="kb-backup">Back up sources</button><button type="button" class="kb-action" id="kb-share">Website export</button></div>
-          <a href="./owner.html" class="kb-action" target="_blank" rel="noopener" style="display:inline-flex;margin-top:8px;text-decoration:none">Owner dashboard ↗</a>
+          <a href="./owner.html" class="kb-action" target="_blank" rel="noopener" style="display:inline-flex;margin-top:8px;text-decoration:none">Owner dashboard <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
         </details>
       </div>
       <div id="kb-detail" hidden></div>
@@ -264,14 +269,15 @@
 
       <div class="wrap hero">
         <div class="hero-copy">
+          <div class="cap">01 <i></i> Introduction</div>
           <p class="kicker">Chrome · Windows · Android</p>
-          <h1 id="intro">Simplify Work.<br><span class="name">Amplify Productivity</span><b>.</b></h1>
+          <h1 id="intro">Simplify Work.<br>Amplify<br><span class="name">Productivity</span><b>.</b></h1>
           <p class="lede">We build tools to capture text, organize AI chats, and automate repetitive tasks.</p>
           <div class="actions">
-            <a href="#projects" class="btn primary"><svg class="icon i-layers" aria-hidden="true"><use href="#layers"/></svg> Explore products</a>
+            <a href="#projects" class="btn primary">Explore products <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4L16 16M5 16H16V5"/></svg></span></a>
             <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://github.com/Socialmania99"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg> GitHub</a>
           </div>
-          <a href="./aero/" id="studio-link">Open Aero Studio ↗</a>
+          <a href="./aero/" id="studio-link">Open Aero Studio <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
         </div>
         <div class="scene" data-mode="orbit">
           <div class="field" aria-hidden="true">
@@ -299,7 +305,7 @@
             <span>Play Aero</span></button>
           </div>
         </div>
-        <div class="hero-foot">
+        <div class="hero-foot"><div class="position">01 / 06</div>
           <a class="scroll" href="#about"><i></i>Scroll to explore</a>
           <div class="modes" role="group" aria-label="Aero-Orb motion">
             <button data-mode="orbit" aria-pressed="true"><svg class="icon i-orbit" aria-hidden="true"><use href="#orbit"/></svg> Orbit</button>
@@ -442,6 +448,6 @@
     </div>
     <p id="guide-text" role="status"></p>
   </aside>
-  <footer class="wrap"><a class="brand" href="#home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Socialmania99</a><p>© 2026 Socialmania99 · Built in India.</p><a class="classic-link" href="./classic/">Classic site</a><a href="#home">Back to top</a></footer>
+  <footer class="wrap"><a class="brand" href="#home"><img src="assets/social-mania.webp" class="sm-ribbon" width="44" height="44" alt=""> Socialmania99</a><p>© 2026 Socialmania99 · Built in India.</p><a class="classic-link" href="./classic/">Classic site</a><a href="#home">Begin again ↑</a></footer>
 </body>
 </html>
