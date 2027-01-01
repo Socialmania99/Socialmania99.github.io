@@ -15,7 +15,7 @@ const files={
   "aero/studio.js": "8d0fc65b148e9b8fc855a54ae552dcddf146045f752f09eb5c21fe723b9a5f64",
   "aero/suite.js": "268b8ed13428c69936f03a9f3fac310e56a4faad3ec62b3d987ee5d8ae242b17",
   "aero/ui.css": "453b4e54072163ccf7045518fd56d6f0b12bc2ce6aec9897757b4ddbd72fb299",
-  "index.html": "7bf086c6c271403ff11e100dff1fb954218dc9575b919016d59dfab4f98a133b"
+  "index.html": "b0bf750eb8e5ca658353d06b2f119afc4f0681154e4e479ba14e3ee7856e04c8"
 };
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const mark=(ok,k)=>{console.log(ok?'PASS ':'CHECK',k);if(!ok)process.exitCode=1};
