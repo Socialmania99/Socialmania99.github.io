@@ -12,7 +12,7 @@ const buckets={
  'Audio & displays':[19,48,51,56,57,66,81,91,105],
  'Fluids & light':[7,15,22,30,31,36,37,64,65,70,82,85,86,94,95,107]
 }
-const modes=['Rain','Snow','Dust','Embers','Prism','Light leak','Bokeh','Stars','Film','Fireflies','Petals','Scan','Confetti','Ripples','Drift']
+const modes=['Aurora','Meteors','Bubbles','Light shafts','Wind','Lanterns','Lightning','Orbits','Rain','Snow','Dust','Embers','Prism','Light leak','Bokeh','Stars','Film','Fireflies','Petals','Scan','Confetti','Ripples','Drift']
 const profile={size:27,corner:0}
 const caps=(()=>{
  const probe=kind=>{try{const gl=el('canvas').getContext(kind,{failIfMajorPerformanceCaveat:false});if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
@@ -48,16 +48,18 @@ const generated=Engine.worlds.flatMap(s=>s.editions.map((v,n)=>({
  key:'w'+(s.i+1)+'-'+(n+1),i:s.i,v:n,name:s.name,title:v,tab:'live',group:s.i>=24?'Shaders':'Classics',cats:[s.group],engine:s.i>=24?'WebGL 2':'Canvas 2D',hint:s.hint,base:s,toggle:true
 })))
 const drawn=Studies.data.map(s=>({key:'d'+s.id,name:s.title,tab:'live',group:'Illustrated',cats:[s.cat],engine:'Canvas 2D',hint:s.note,base:s,toggle:true}))
-const features=Motion.featured.map(s=>({key:s.id,name:s.name,base:s,tab:'motion',group:'Featured',cats:[s.kind],engine:s.kind,hint:s.desc,toggle:[0,2,3,4,6,8,9,11].includes(s.i)}))
+const features=Motion.featured.map(s=>({key:s.id,name:s.name,base:s,tab:'motion',group:'Featured',cats:[s.kind],engine:s.kind,hint:s.desc,toggle:s.i>=13||[0,2,3,4,6,8,9,11].includes(s.i)}))
+features.unshift(...features.splice(13))
 const scenes=Motion.scenes.map(s=>({key:s.id,name:s.name,base:s,tab:'motion',group:'Scenes',cats:s.cats,engine:s.fx,hint:s.desc}))
-const designs=Motion.editions.map(s=>({key:'p'+s.id,name:s.name,title:s.kind,base:s,tab:'still',group:'Designs',cats:[Motion.categories[s.k]],engine:'1920 × 1080',hint:s.desc}))
+const designs=Motion.editions.map(s=>({key:'p'+s.id,name:s.name,title:s.kind,base:s,tab:'still',group:'Designs',cats:[Motion.categories[s.k]],engine:'Original Full HD 4K UHD 1920 × 1080 3840 × 2160',hint:s.desc}))
 const all=[...original,...features,...drawn,...generated,...scenes,...designs],map=new Map(all.map(r=>[r.key,r]))
 for(const r of all)r.terms=norm([r.name,r.group,r.engine,r.title,...r.cats,r.base.author,r.base.mood,r.base.id,r.base.flags?.join(' '),r.id?pad(r.id):''].join(' '))
 let tab='all',shown=[],chosen=null,frame=null,job=0,loaded=null,prefs={},edits=new Map(),visible=storage.get('aero',true),interrupted=false,filterSafe=false
 let aborter=null,currentPage=0,pageSize=24,saved=new Set(storage.get('saved',[]).filter(k=>map.has(k))),animation=false,paused=false
+let reactions=!!storage.get('reactions',false),quality=1920
 let observer=null,observerId=0,navStamp=0
 const message=(type,data={})=>frame?.contentWindow?.postMessage({type,...data},'*')
-const isAvailable=q=>!q.need||caps[q.need]
+const isAvailable=q=>canUseCanvas(q.id)||!q.need||caps[q.need]
 function access(q){return isAvailable(q)?'':q.need==='gpu'?'WebGPU':q.need==='gl2'?'WebGL 2':'WebGL'}
 const activeSet=()=>tab==='saved'?all.filter(r=>saved.has(r.key)):tab==='all'?all:all.filter(r=>r.tab===tab)
 function options(id,items,base,keep=false){
@@ -76,7 +78,18 @@ function filters(clear){
  $('collection').disabled=$('collection').options.length<=2
  for(const node of $('tabs').children){node.setAttribute('aria-selected',String(node.dataset.tab===tab));node.setAttribute('aria-pressed',String(node.dataset.tab===tab))}
 }
+function quickFilters(){
+ const n=$('shortcuts');n.replaceChildren()
+ n.hidden=!['live','motion'].includes(tab)
+ if(n.hidden)return
+ const sets=tab==='live'?[['Originals','Originals · '+original.length],['','All live · '+(original.length+generated.length+drawn.length)]]:[['Featured','Featured · '+features.length],['Scenes','Scenes · '+scenes.length],['','All']]
+ for(const [value,label] of sets){
+  const b=el('button');b.textContent=label;b.setAttribute('aria-pressed',String($('collection').value===value))
+  b.onclick=()=>{$('collection').value=value;$('category').value='';$('search').value='';filters(false);filter();if(shown.length&&!shown.includes(chosen))play(shown.find(isAvailable)||shown[0])};n.append(b)
+ }
+}
 function filter(focus=false){
+ quickFilters()
  const cat=$('category').value,group=$('collection').value,words=norm($('search').value.trim()).split(/\s+/).filter(Boolean)
  shown=activeSet().filter(q=>(!filterSafe||isAvailable(q))&&(!cat||q.cats.includes(cat))&&(!group||q.group===group)&&words.every(w=>q.terms.includes(w)))
  currentPage=focus?Math.max(0,Math.floor(shown.indexOf(chosen)/pageSize)):0
@@ -132,6 +145,10 @@ function heart(){
  $('heart').setAttribute('aria-pressed',String(on));$('heart').title=on?'Remove favorite':'Save favorite'
 }
 function sync(){
+ const role=roleOf(chosen?.id)
+ $('experiment').hidden=!chosen?.id||!visible
+ $('react').setAttribute('aria-checked',String(reactions))
+ to('jobTitle',role[0]);to('roleHelp',role[2]);message('aero-role',{value:reactions&&visible})
  $('switch').setAttribute('aria-checked',String(visible));to('state',visible?'On':'Off')
  $('switch').hidden=!chosen?.toggle
  message('aero-companion',{visible})
@@ -158,9 +175,49 @@ async function originals(q,signal,serial){
 }
 
 // All author event handlers stay inside one sandbox. Only playback commands cross its boundary.
-function bridge(on,id){
+function bridge(on,id,IS_CANVAS){
  window.__hideBot=!on
  const post=(kind,value)=>parent.postMessage({type:'aero-status',kind,value},'*')
+ 
+ if([7,8,9].includes(id)&&!IS_CANVAS){
+  // The frame can have different GPU capabilities from the outer document.
+  let count=0,seen=false,drawTime=-1
+  const confirm=version=>{
+   const stamp=Math.floor(performance.now()/12)
+   if(stamp===drawTime)return
+   drawTime=stamp
+   if(!seen&&++count>=2){seen=true;post('context-ok',version)}
+  }
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(kind,opts){
+    if(!/^(experimental-)?webgl2?$/.test(kind)||!this.id||!['c','WebglOut','gl','cv','canvas','screen','bg'].includes(this.id))return get.apply(this,arguments)
+    let gl=get.call(this,kind,opts)
+    if(!gl)gl=get.call(this,kind,{antialias:false,alpha:!!opts?.alpha,depth:opts?.depth!==false,failIfMajorPerformanceCaveat:false,powerPreference:'default'})
+    return gl
+  }
+  for(const api of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
+   if(!api)continue
+   for(const method of ['drawArrays','drawElements','drawElementsInstanced','drawArraysInstanced']){
+    const proto=api.prototype,draw=proto[method]
+    if(!draw)continue
+    proto[method]=function(...args){
+     const result=draw.apply(this,args)
+     if(!seen&&this.canvas?.isConnected&&this.canvas.getRootNode()===document&&!this.isContextLost())confirm(api===window.WebGL2RenderingContext?'WebGL 2':'WebGL 1')
+     return result
+    }
+   }
+  }
+  let elapsed=0
+  const check=setInterval(()=>{
+   if(seen){clearInterval(check);return}
+   if(document.hidden)return
+   if(++elapsed>=24||/WebGL is not available|computer can support WebGL|WebGL context creation failed/i.test(document.body?.innerText||'')){
+    clearInterval(check);post('fallback',true)
+   }
+  },220)
+ }
+
+
  const next=requestAnimationFrame.bind(window),cancel=cancelAnimationFrame.bind(window),pending=new Map()
  let paused=false,token=0,active=[],pausedAnimations=[]
  function queue(n,callback){
@@ -207,10 +264,25 @@ function bridge(on,id){
   if(id===4&&cv)post('render',cv.getContext('2d')?'Canvas 2D · Aurora':'WebGL')
  })
 }
+function switchSoft(){
+ if(!loaded?.soft||loaded.softActive)return
+ const current=++job
+ loaded.pending=false;loaded.softActive=true;loaded.sent=false;loaded.html=loaded.soft
+ $('busy').hidden=false;$('error').hidden=true
+ setPaused(false)
+ to('phase',chosen.id===6?'Canvas 2D · Original physics':'Canvas 2D · Adapted')
+ to('note',chosen.id===6?'Canvas mode uses the original bottle physics.':'Playing the Canvas adaptation. The original WebGL version is available on compatible devices.')
+ to('renderMode','Try original')
+ if(chosen.id!==6){
+  const keys=['qualita','diagnostica','zonaIcone','alberi','coloreAlberi1','coloreAlberi2','misto','reattivita','uccelli']
+  prefs=Object.fromEntries(Object.entries(prefs).filter(([k])=>!keys.includes(k)))
+ }
+ mount(loaded.html,chosen,current)
+}
 function mount(src,r,id){
  const h=src.match(/<head(?:\s[^>]*)?>/i)||src.match(/<html(?:\s[^>]*)?>/i)||src.match(/<!doctype[^>]*>/i)
  const k=h?h.index+h[0].length:0
- const start=inlineCode('('+bridge.toString()+')('+visible+','+(r.id||0)+')')
+ const start=inlineCode('('+bridge.toString()+')('+visible+','+(r.id||0)+','+!!loaded.softActive+')')
  const f=el('iframe')
  f.setAttribute('sandbox','allow-scripts allow-pointer-lock')
  f.setAttribute('allow','autoplay')
@@ -221,7 +293,7 @@ function mount(src,r,id){
  setTimeout(()=>{if(id===job&&$('error').hidden&&!$('busy').hidden)fail('This renderer took too long to start. Check your connection or try a compatible scene.')},24000)
 }
 function ready(){
- if(!$('error').hidden)return
+ if(!$('error').hidden||loaded?.pending)return
  $('busy').hidden=true
  $('pause').disabled=!frame;$('flip').disabled=!frame
  $('tune').disabled=!Object.keys(prefs).length;$('download').disabled=false
@@ -239,7 +311,12 @@ window.addEventListener('message',e=>{
  if(!frame||e.source!==frame.contentWindow||e.data?.type!=='aero-status')return
  const {kind,value}=e.data
  if(kind==='mounted')ready()
- if(kind==='gpu'&&!value)to('note',[chosen.base.note,'Aero is using its Canvas renderer.'].filter(Boolean).join(' '))
+ if(kind==='context-ok'&&loaded.pending){loaded.pending=false;to('phase',String(value));ready()}
+ if(loaded.soft&&!loaded.softActive&&['fallback','loss','error'].includes(kind)){switchSoft();return}
+ if(kind==='toggle'&&['Featured','Scenes','Designs'].includes(chosen.group))setPaused(!paused)
+ if(kind==='fault')fail('Motion could not start. '+String(value).slice(0,96))
+ if(kind==='drawing'&&!paused&&!interrupted)to('phase','Playing · '+(chosen.group==='Featured'?chosen.base.kind:edits.get(chosen.key)?.fx||chosen.base.fx))
+ if(kind==='gpu'&&!value&&!loaded.softActive)to('note',[chosen.base.note,'Aero is using its Canvas renderer.'].filter(Boolean).join(' '))
  if(kind==='render'&&typeof value==='string')to('phase',value.slice(0,48))
  if(kind==='tube'&&chosen.id===41&&Number.isInteger(value)&&value>=0&&value<=4)option('scene',value)
  if(kind==='loss'&&!interrupted){interrupted=true;to('note','The graphics context was interrupted. Use Restart if playback stops.')}
@@ -265,6 +342,7 @@ function settings(r){
 }
 function setPaused(on){
  paused=on;message('pause',{value:on})
+ if(animation&&['Featured','Scenes','Designs'].includes(chosen.group))to('phase',on?'Paused':'Motion')
  const b=$('pause');b.title=on?'Play':'Pause';b.setAttribute('aria-label',b.title)
  b.firstElementChild.firstElementChild.setAttribute('href',on?'#i-play':'#i-pause')
 }
@@ -275,6 +353,13 @@ function updateDetails(q){
  to('note',q.group==='Originals'?[q.base.note,q.base.flags.includes('Audio')?'System audio reactions require Lively.':''].filter(Boolean).join(' '):q.base.mode==='audio'?'Browser preview uses demo audio levels.':q.tab==='still'&&!animation?'Full HD · 1920 × 1080':'')
  to('status','');to('phase',q.tab==='still'&&!animation?'Still image':q.i>=24?caps.gl2&&!edits.get(q.key)?.lite?'WebGL 2':'Canvas 2D':q.base.movie?'MP4 loop':q.tab==='live'?q.engine:'Motion')
  to('progress','Loading '+q.name)
+ $('renderMode').hidden=true
+ $('quality').hidden=q.tab!=='still'||animation
+ $('quality').value=String(quality)
+ if(q.tab==='still'&&!animation){
+  to('note','Source artwork '+Motion.sizeOf(q.base.source)+' px · Enlarged to fit. Layout and typography render at the selected resolution.')
+  to('phase',quality===3840?'4K UHD · 3840 × 2160':'Full HD · 1920 × 1080')
+ }
  $('flip').hidden=q.id!==6
  $('variant').hidden=!['Designs','Scenes'].includes(q.group)
  to('variant',animation?'Show still':'Animate wallpaper')
@@ -304,15 +389,19 @@ async function play(q,mode){
    const pack=await originals(q.base,aborter.signal,serial)
    if(serial!==job)return
    loaded=pack;$('download').disabled=false
-   if(!isAvailable(q)){fail(q.name+' requires '+access(q)+'. This browser did not provide it. You can download the source or play a compatible scene.');return}
+   if(!isAvailable(q)&&!canUseCanvas(q.id)){fail(q.name+' requires '+access(q)+'. This browser did not provide it. You can download the source or play a compatible scene.');return}
    const scene=await prepareScene(q.base,pack.z,visible,conf.scene||0)
    if(serial!==job)return
-   prefs=scene.prefs;pack.html=scene.html
+   prefs=scene.prefs;pack.html=scene.html;pack.soft=scene.soft
+   pack.pending=canUseCanvas(q.id)
+   $('renderMode').hidden=!pack.soft
+   to('renderMode','Use Canvas')
+   if(pack.pending&&!caps.gl){switchSoft();return}
    mount(pack.html,q,serial)
    return
   }
   if(!animation){
-   const cv=Motion.make(1920,1080);await Motion.poster(q.base,cv)
+   const cv=Motion.make(quality,quality*9/16);await Motion.poster(q.base,cv)
    if(serial!==job)return
    $('screen').replaceChildren(cv);loaded={canvas:cv};ready();return
   }
@@ -333,7 +422,9 @@ function chooseCompatible(){
  tab=wanted.tab;filters(true);play(wanted);filter(true)
 }
 function showTab(next){
- tab=next;filters(true);filter()
+ tab=next;filters(true)
+ if(tab==='live'){$('collection').value='Originals';filters(false)}
+ filter()
  if(shown.length&&!shown.includes(chosen))play(shown.find(isAvailable)||shown[0])
 }
 function saveFile(b,name){
@@ -372,12 +463,19 @@ function downloads(){
    if(l.save)return l.save(thumb,s)
    return Motion.livelyFile(q.name,q.hint,Motion.wrapLegacy(l.html),thumb,{eco:!!s.eco,inputAllowed:[2,4].includes(q.base.i)},'legacy')
   })
-  if(q.group==='Featured')add('Video loop','WebM','webm',()=>Motion.video(q.base))
-  if(['Scenes','Designs'].includes(q.group))add('Static wallpaper','1920 × 1080 · JPG','jpg',async()=>{
-   const cv=l.canvas||Motion.make(1920,1080)
-   if(!l.canvas)await Motion.poster(q.base,cv)
-   return new Promise(ok=>cv.toBlob(ok,'image/jpeg',.97))
-  })
+  if(q.group==='Featured'&&q.base.i<13)add('Video loop','WebM','webm',()=>Motion.video(q.base))
+  if(['Scenes','Designs'].includes(q.group)){
+   async function still(w,type){
+    let c=l.canvas?.width===w?l.canvas:Motion.make(w,w*9/16)
+    if(c!==l.canvas)await Motion.poster(q.base,c)
+    return new Promise(ok=>c.toBlob(ok,type,.975))
+   }
+   add('4K UHD','3840 × 2160 · PNG','4k.png',()=>still(3840,'image/png'))
+   add('Full HD','1920 × 1080 · PNG','hd.png',()=>still(1920,'image/png'))
+   add('Full HD','1920 × 1080 · JPG','hd.jpg',()=>still(1920,'image/jpeg'))
+   add('Original art',Motion.sizeOf(q.base.source)+' · WebP','original.webp',()=>Motion.originalBlob(q.base.source))
+   const detail=el('p');detail.textContent='The original artwork keeps its source pixels. Larger exports upscale the artwork and redraw design elements at output size.';target.append(detail)
+  }
  }
  if(l.html)add('Offline wallpaper','HTML','html',()=>{
   const h=l.html.replace(/data-show="[01]"/,'data-show="'+Number(visible)+'"')
@@ -396,15 +494,18 @@ function setup(){
   play(item);filter(true)
   $('row-'+item.key)?.scrollIntoView({block:'nearest'})
  })
- to('cap',caps.summary)
+ to('cap',caps.summary==='Canvas 2D'?caps.summary:caps.summary+' available')
  to('graphics',caps.summary+' available')
- to('advice',caps.gl2?'WebGL 2 is active for supported 3D and shader scenes. The other scenes use their own renderers.':'This browser did not return a WebGL 2 context. Bottle Flip, Aurora and the Aero companion can use Canvas. Some other 3D scenes require a GPU.')
+ to('advice',caps.gl2?'The gallery can create a WebGL 2 context. Each wallpaper requests its own graphics context. Check the playback bar for the active renderer.':'This browser did not return a WebGL 2 context. Bottle Flip, Aurora and the Aero companion can use Canvas. Some other 3D scenes require a GPU.')
  $('gpu').onclick=()=>$('info').showModal()
  $('compatible').onchange=e=>{filterSafe=e.target.checked;filter(true);if(filterSafe&&!isAvailable(chosen))play(shown[0]||map.get('f3'))}
  $('switch').onclick=()=>{visible=!visible;storage.put('aero',visible);sync()}
+ $('quality').onchange=e=>{quality=Number(e.target.value)===3840?3840:1920;play(chosen,false)}
+ $('react').onclick=()=>{reactions=!reactions;storage.put('reactions',reactions);sync()}
+ $('renderMode').onclick=()=>loaded?.softActive?play(chosen):switchSoft()
  $('flip').onclick=()=>{if(paused)setPaused(false);message('flip')}
  for(const n of $('tabs').children)n.onclick=()=>showTab(n.dataset.tab)
- $('collection').onchange=()=>{filters(false);filter()}
+ $('collection').onchange=()=>{$('category').value='';filters(false);filter();if(shown.length&&!shown.includes(chosen))play(shown.find(isAvailable)||shown[0])}
  $('category').onchange=()=>filter();$('search').oninput=()=>filter()
  $('page').onchange=e=>{currentPage=Number(e.target.value);list()}
  $('back').onclick=()=>{if(currentPage){currentPage--;list()}}

@@ -93,3 +93,18 @@ input[type=checkbox]{width:17px}.body .row{padding:10px 0}
  .card .photo{width:31%}
 }
 #leave{position:absolute;right:15px;top:15px;z-index:8}.pages select{max-width:72%}
+
+#experiment{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--edge);color:var(--muted);font-size:13px}
+#experiment strong{font-weight:600;color:#cad4de;margin-right:4px}
+#react small{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+#react b{display:block;width:28px;height:16px;border-radius:14px;padding:3px;background:#4e5867}
+#react b:after{content:"";display:block;width:10px;height:10px;background:#eff6ff;border-radius:50%;transition:transform .15s}
+#react[aria-checked=true] b{background:var(--accent)}
+#react[aria-checked=true] b:after{background:#07202b;transform:translateX(12px)}
+#shortcuts{display:flex;gap:5px;margin:0 0 12px}
+#shortcuts button{flex:1;min-height:32px;border-radius:7px;font-size:12px;padding:5px 7px;color:#acb7c7;background:#11151b}
+#shortcuts button[aria-pressed=true]{background:#112932;border-color:#2b5361;color:#aff0ff}
+#shortcuts button:hover{border-color:#5d747f}
+#formats p{font-size:12px}
+#quality{max-width:100%}
+@media(max-width:770px){#experiment{align-items:start;flex-direction:column;gap:6px}#experiment div{font-size:12px}}

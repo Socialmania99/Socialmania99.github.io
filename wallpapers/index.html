@@ -3,7 +3,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Aero Wallpapers · SocialMania99</title>
 <meta name="description" content="Browse and play Aero live wallpapers, motion studies and desktop artwork on one page.">
-<link rel="stylesheet" href="assets/gallery.css">
+<link rel="stylesheet" href="assets/gallery.css?v=hd2">
 </head><body data-section="">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
 <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
@@ -54,14 +54,19 @@
    <button id="download" class="primary"><svg><use href="#i-download"/></svg>Download</button>
   </div>
  </div>
- <div class="row extra"><button id="variant" hidden>Animate wallpaper</button><select id="edition" aria-label="Design edition" hidden></select><select id="fx" aria-label="Animation effect" hidden></select><button id="flip" hidden>Flip bottle</button></div>
+ <div class="row extra"><select id="quality" hidden aria-label="Static preview resolution"><option value="1920">Full HD · 1920 × 1080</option><option value="3840">4K UHD · 3840 × 2160</option></select>
+ <button id="renderMode" hidden>Use Canvas</button><button id="variant" hidden>Animate wallpaper</button><select id="edition" aria-label="Design edition" hidden></select><select id="fx" aria-label="Animation effect" hidden></select><button id="flip" hidden>Flip bottle</button></div>
+ <div id="experiment" hidden>
+  <button id="react" role="switch" aria-checked="false" aria-label="Experimental Aero reactions"><b></b>Aero reactions <small>Beta</small></button>
+  <div><strong id="jobTitle"></strong> <span id="roleHelp"></span></div>
+ </div>
  <p id="note"></p><p id="status" role="status"></p>
 </section>
 <aside>
  <div class="title"><h2>Library</h2><span id="count"></span></div>
  <label class="query"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search wallpapers" aria-label="Search wallpapers"></label>
  <div class="filters"><select id="category" aria-label="Category"></select><select id="collection" aria-label="Collection"></select></div>
- <div id="results"></div>
+ <div id="shortcuts" hidden aria-label="Quick filters"></div><div id="results"></div>
  <div class="pages row"><button class="icon" id="back" aria-label="Previous page"><svg><use href="#i-prev"/></svg></button><select id="page" aria-label="Page"></select><button class="icon" id="more" aria-label="Next page"><svg><use href="#i-next"/></svg></button></div>
 </aside>
 </main>
@@ -70,5 +75,5 @@
 <dialog id="info"><div class="title"><h2>Browser graphics</h2><button data-close class="icon" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="body"><h3 id="graphics"></h3><p id="advice"></p><p>WebGL 2 depends on browser and device support. Check graphics acceleration in your browser’s system settings, restart the browser and reload this page.</p><label class="row"><input type="checkbox" id="compatible">Only show browser-compatible scenes</label><p>Live wallpapers use the original scene controls. Motion adds animated effects to artwork. Static designs can be saved as images. Some scenes use Lively for system audio and device data.</p><p>Art that includes Aero in the image has a fixed character. The Aero switch controls separately drawn models.</p><p>Company designs are independent concepts. Credits remain with each artist.</p></div></dialog>
 <noscript>Enable JavaScript to play these wallpapers.</noscript>
 <!--EMBED-->
-<script src="assets/manifest.js"></script><script src="assets/player.js"></script><script src="assets/library.js"></script><script src="assets/controls.js"></script><script src="assets/gallery.js"></script>
+<script src="assets/manifest.js?v=hd2"></script><script src="assets/player.js?v=hd2"></script><script src="assets/library.js?v=hd2"></script><script src="assets/controls.js?v=hd2"></script><script src="assets/gallery.js?v=hd2"></script>
 </body></html>
