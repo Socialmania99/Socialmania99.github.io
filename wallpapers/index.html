@@ -105,7 +105,7 @@ summary{cursor:pointer;margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:an
 <select id="weather" aria-label="Weather" hidden><option>Clear</option><option>Rain</option><option>Snow</option></select><button id="time" hidden>Clock on</button>
 </div></div>
 <div><div class="cta"><button id="live" class="primary" disabled><svg><use href="#down"/></svg>Save live HTML</button><button class="icon" id="star" aria-label="Save favorite"><svg class="heart"><use href="#heart"/></svg></button></div>
-<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 4px"><button id="lively" style="border:1px solid #405373;border-radius:11px;padding:10px 14px;font-size:13px"><svg><use href="#down"/></svg> Lively ZIP</button><a href="./engine/" style="color:#8fdaff;font-weight:700">Aero Engine ↗</a></div><p id="offline">Open the HTML offline or import the ZIP in Lively.</p><button id="video" class="hush" hidden><svg><use href="#down"/></svg>Save video · WebM</button></div></div>
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 4px"><button id="lively" style="border:1px solid #405373;border-radius:11px;padding:10px 14px;font-size:13px"><svg><use href="#down"/></svg> Lively ZIP</button><a href="./engine/" style="color:#8fdaff;font-weight:700">Aero Engine ↗</a><a href="./studies/" style="color:#8fdaff;font-weight:700">Motion Studies ↗</a></div><p id="offline">Open the HTML offline or import the ZIP in Lively.</p><button id="video" class="hush" hidden><svg><use href="#down"/></svg>Save video · WebM</button></div></div>
 </section>
 <div class="bar">
 <div class="row"><button class="icon" id="prev" title="Previous wallpaper" aria-label="Previous"><svg><use href="#back"/></svg></button><button id="run">Play</button><button class="icon" id="forward" title="Next wallpaper" aria-label="Next"><svg><use href="#next"/></svg></button><span id="counter"></span></div>
@@ -120,7 +120,7 @@ summary{cursor:pointer;margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:an
 <footer><span>SocialMania99 &nbsp; / &nbsp; Aero AI</span><span>All collaboration concepts are unofficial.</span><a href="https://www.socialmania99.com/aero/">Open Aero Studio ↗</a></footer>
 <dialog id="guide"><div class="line"><h2>Using Aero Motion</h2><button id="close" aria-label="Close" class="icon"><svg><use href="#x"/></svg></button></div>
 <p>For Windows, drag the <strong>Lively ZIP</strong> into Lively Wallpaper. For a browser, choose a wallpaper, then select <strong>Save live HTML</strong>. Open the file in a modern browser or import it into a desktop wallpaper player that accepts local HTML. The file includes its artwork. Use a video wallpaper player for MP4 or WebM files.</p>
-<p><strong>In a saved wallpaper</strong>, use Space to play or pause, F for fullscreen, L for low power and W to switch the weather in Local Sky. Your device clock controls the sky. The weather choices are manual. Move or tap on Ringfall, Echo Pool and Silk Current to interact.</p>
+<p><strong>In a saved wallpaper</strong>, use Space to play or pause, F for fullscreen, L for low power and W to switch the weather in Local Sky. Your device clock controls the sky. The weather choices are manual. Ringfall uses pointer parallax. In Echo Pool, tap for ripples or move to guide Aero.</p>
 <p><strong>Featured</strong> holds 13 custom motion scenes. <strong>Scenes</strong> pairs the 410 original images with reusable effects. <strong>Designs</strong> combines this same artwork into 20,736 layouts across 108 categories. Related categories share scenes. Most source illustrations were enlarged from smaller images.</p>
 <p>All animations are silent. Reduced motion starts playback paused. Low power uses 720p at up to 15 fps. Favorites stay in this browser. Playback speed and power settings are for preview.</p>
 <p>Events and performers are imagined scenes. Brand concepts imply no sponsorship. The small blue mark turns with the 3D robot. Earlier illustrations may show some variation.</p>
@@ -245,7 +245,7 @@ function livelyFile(title,desc,html,thumb,prefs={},mode='',extras={}){
  function box(k,text,value){props[k]={type:'checkbox',text,value:prefs[k]??value}}
  slider('speed','Motion speed (%)',20,200,100);slider('brightness','Brightness (%)',20,120,100)
  if(mode!=='legacy'){slider('scale','Aero size (%)',55,145,100);slider('density','Effect density (%)',25,150,100);if(prefs.accent)props.accent={type:"color",text:"Accent light",value:prefs.accent}}
- box('interact','Pointer interaction',true);box('eco','Low power mode',false)
+ if(prefs.inputAllowed)box('interact','Pointer interaction',true);box('eco','Low power mode',false)
  const put=(n,b)=>zip.add(n,typeof b==='string'?enc.encode(b):b)
  put("LivelyInfo.json",JSON.stringify(info,null,2));put("LivelyProperties.json",JSON.stringify(props,null,2))
  put("index.html",html);put("thumbnail.jpg",thumb)
@@ -538,7 +538,7 @@ const series=[
  ['Lantern District','Rain loop','A quiet hover between the lanterns and the last train.','rain R',6],
  ['A Light Kept','Cinemagraph','Watch the flame and embers by the temple steps.','h2',6],
  ['Ringfall','Depth & parallax','Move the pointer to shift the stars, orbit and foreground.','S',12],
- ['Silk Current','WebGL shader','Move across the light field to bend its flowing color.','s114',6],
+ ['Silk Current','WebGL shader','Bands of light flow through a folded field of color.','s114',6],
  ['Echo Pool','Interactive','Tap the water to send out rings of light. Aero follows your pointer.','S',6],
  ['Postcards in Transit','Camera & slideshow','A slow journey from the balloon field to the observatory.','h4 h3 h5 h7',16],
  ['Local Sky','Time & weather','Local time sets the sun and palette. Choose clear weather, rain or snow.','s094',12],
@@ -779,9 +779,9 @@ function player(canvas,paint,source,opts,report){
   pulses=pulses.filter(v=>(v.f+=dt*.55)<1);render(elapsed);rAF=requestAnimationFrame(step)
  }
  function tick(){if(rAF)cancelAnimationFrame(rAF);last=0;rAF=0;if(ready){render(elapsed);if(playing&&!document.hidden)rAF=requestAnimationFrame(step)}}
- let gesture=e=>{let r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=(e.clientY-r.top)/r.height*2-1}
+ let gesture=e=>{if(!ready||![2,4].includes(q.i)||canvas.style.pointerEvents==='none')return;let r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=(e.clientY-r.top)/r.height*2-1}
  canvas.addEventListener('pointermove',gesture);canvas.addEventListener('pointerleave',()=>{px=py=0})
- canvas.addEventListener('pointerdown',e=>{gesture(e);pulses.push({x:960*(px+1),y:540*(py+1),f:0});if(pulses.length>9)pulses.shift()})
+ canvas.addEventListener('pointerdown',e=>{if(!ready||q.i!==4||canvas.style.pointerEvents==='none')return;gesture(e);pulses.push({x:960*(px+1),y:540*(py+1),f:0});if(pulses.length>9)pulses.shift()})
  document.addEventListener('visibilitychange',tick)
  async function show(f){
   let id=++revision;ready=false;I={};q=f;elapsed=0;last=0;px=py=x=y=vx=vy=0;pulses=[];tone='';report('loading')
@@ -970,7 +970,7 @@ $('live').onclick=()=>exportScene(false);$('lively').onclick=()=>exportScene(tru
  if(!view.loaded||!selectedData)return
  let q={...snapshot};if(q.i===-1)q.fx=$('effect').value
  if(q.i===6){q.initialWeather=weather;q.initialClock=clock}
- let h=fieldFile(current.name,q,selectedData);if(asZip){let desc='Aero AI · '+current.name+(String(current.id).startsWith('B')?' · Independent concept. No company endorsement.':'');save(livelyFile(current.name,desc,wrapLegacy(h),thumbnail($('screen')),{eco:low},'legacy'),'Aero-'+current.id+'-'+slug(current.name)+'.zip');toast('Drag the saved ZIP into Lively Wallpaper.');return}save(new Blob([h],{type:'text/html'}),'Aero-'+current.id+'-'+slug(current.name)+'.html');toast('Live wallpaper saved. Open the HTML file to play.')
+ let h=fieldFile(current.name,q,selectedData);if(asZip){let desc='Aero AI · '+current.name+(String(current.id).startsWith('B')?' · Independent concept. No company endorsement.':'');save(livelyFile(current.name,desc,wrapLegacy(h),thumbnail($('screen')),{eco:low,inputAllowed:q.i===2||q.i===4},'legacy'),'Aero-'+current.id+'-'+slug(current.name)+'.zip');toast('Drag the saved ZIP into Lively Wallpaper.');return}save(new Blob([h],{type:'text/html'}),'Aero-'+current.id+'-'+slug(current.name)+'.html');toast('Live wallpaper saved. Open the HTML file to play.')
 }
 $('video').onclick=async()=>{
  let f=current,j=f.i;if(j<0)return
