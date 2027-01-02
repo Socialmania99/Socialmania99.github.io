@@ -388,6 +388,14 @@ function downloads(){
 
 
 function setup(){
+ window.addEventListener('hashchange',()=>{
+  const key=location.hash.slice(1)
+  const item=map.get(key)||map.get('p'+key)
+  if(!item||item===chosen)return
+  if(!shown.includes(item)){tab='all';filterSafe=false;$('compatible').checked=false;filters(true)}
+  play(item);filter(true)
+  $('row-'+item.key)?.scrollIntoView({block:'nearest'})
+ })
  to('cap',caps.summary)
  to('graphics',caps.summary+' available')
  to('advice',caps.gl2?'WebGL 2 is active for supported 3D and shader scenes. The other scenes use their own renderers.':'This browser did not return a WebGL 2 context. Bottle Flip, Aurora and the Aero companion can use Canvas. Some other 3D scenes require a GPU.')
